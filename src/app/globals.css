@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #f3f6f5;
+  --color-sheet: #ffffff;
+  --color-ink: #16211e;
+  --color-soft: #586963;
+  --color-line: #dce4e1;
+  --color-cover: #12382f;
+  --color-cover-2: #1d4c41;
+  --color-cover-ink: #e8f1ee;
+  --color-cover-soft: #a9c4bb;
+  --color-leaf: #0d6b55;
+  --color-leaf-dark: #0a5543;
+  --color-leaf-tint: #e5f1ed;
+  --color-danger: #b3261e;
+  --color-danger-tint: #fcecea;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --radius-box: 10px;
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink antialiased;
+  }
+  button:not(:disabled),
+  select,
+  label[for] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-leaf);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(10 30 25 / 0.45);
+  }
+  textarea {
+    field-sizing: content;
+    resize: none;
+  }
+}
+
+@utility field {
+  @apply w-full rounded-box border border-line bg-sheet px-3 py-2 text-[15px] leading-6 placeholder:text-soft/80;
+  &:focus {
+    outline: none;
+    border-color: var(--color-leaf);
+    box-shadow: 0 0 0 3px var(--color-leaf-tint);
+  }
+}
+
+/* Markdown notes */
+.md {
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+
+  & > * + * { margin-top: 0.8em; }
+  & :is(h1, h2, h3, h4) { font-weight: 650; line-height: 1.3; }
+  & h1 { font-size: 1.4em; }
+  & h2 { font-size: 1.2em; }
+  & h3 { font-size: 1.05em; }
+  & * + :is(h1, h2, h3, h4) { margin-top: 1.3em; }
+  & ul { list-style: disc; padding-left: 1.4em; }
+  & ol { list-style: decimal; padding-left: 1.6em; }
+  & li + li { margin-top: 0.25em; }
+  & li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.4em; }
+  & input[type="checkbox"] { margin-right: 0.5em; accent-color: var(--color-leaf); }
+  & a { color: var(--color-leaf); text-decoration: underline; text-underline-offset: 2px; }
+  & blockquote { border-left: 3px solid var(--color-line); padding-left: 0.9em; color: var(--color-soft); }
+  & code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: var(--color-page); border-radius: 4px; padding: 0.15em 0.35em; }
+  & pre { background: var(--color-page); border-radius: var(--radius-box); padding: 0.8em 1em; overflow-x: auto; }
+  & pre code { background: none; padding: 0; overflow-wrap: normal; }
+  & table { display: block; overflow-x: auto; border-collapse: collapse; overflow-wrap: normal; }
+  & :is(th, td) { border: 1px solid var(--color-line); padding: 0.35em 0.7em; text-align: left; }
+  & hr { border-color: var(--color-line); }
+  & img { max-width: 100%; border-radius: 6px; }
+}
+
+/* Note cards: fades only text that is really cut off. Matches the card's max height of 144px. */
+@utility fade-out {
+  mask-image: linear-gradient(#000 104px, transparent 144px);
+
+  & .md :is(h1, h2, h3) { font-size: 1em; }
+}
