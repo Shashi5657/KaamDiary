@@ -35,7 +35,7 @@ export function ProjectView({ id }: { id: string }) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
         <h1 className="text-xl font-semibold">This project isn&apos;t here</h1>
-        <p className="text-soft">It was deleted, or it was made in another browser.</p>
+        <p className="text-soft">It was deleted, or it belongs to another account.</p>
         <Link href="/" className="font-semibold text-leaf underline underline-offset-2">
           See all projects
         </Link>

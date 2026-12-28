@@ -1,7 +1,7 @@
-import { indexedDbStore } from "./indexeddb";
+import { apiStore } from "./api";
 import type { DiaryStore } from "./types";
 
-/** Phase 2: point this one line at a store that talks to the API. */
-export const store: DiaryStore = indexedDbStore;
+/** The one place that decides where the data lives. */
+export const store: DiaryStore = apiStore;
 
 export type { Collection } from "./types";

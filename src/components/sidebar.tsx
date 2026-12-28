@@ -1,18 +1,20 @@
 "use client";
 
-import { Download, Plus, Upload } from "lucide-react";
+import { Download, LogOut, Plus, Upload } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { authClient } from "@/lib/auth-client";
 import { store } from "@/lib/storage";
 import { parseBackup } from "@/lib/storage/backup";
 import { errorText } from "@/lib/use-list";
 import { setVoiceLanguage, useVoiceLanguage, VOICE_LANGUAGES } from "@/lib/voice-language";
+import { MoveNotes } from "./move-notes";
 import { ProjectDialog } from "./project-dialog";
 import { useProjects } from "./projects-context";
 import { useToast } from "./toast";
 
-export function Sidebar() {
+export function Sidebar({ email }: { email: string }) {
   const { projects, error } = useProjects();
   const pathname = usePathname();
   const router = useRouter();
@@ -33,6 +35,8 @@ export function Sidebar() {
           <Plus size={18} /> New project
         </button>
       </div>
+
+      <MoveNotes />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
         {error && (
@@ -65,13 +69,13 @@ export function Sidebar() {
         </ul>
       </div>
 
-      <Settings />
+      <Settings email={email} />
       {adding && <ProjectDialog onClose={() => setAdding(false)} onSaved={(p) => router.push(`/p/${p.id}`)} />}
     </nav>
   );
 }
 
-function Settings() {
+function Settings({ email }: { email: string }) {
   const { reload } = useProjects();
   const toast = useToast();
   const language = useVoiceLanguage();
@@ -100,6 +104,12 @@ function Settings() {
     } catch (e) {
       toast({ text: errorText(e) });
     }
+  }
+
+  async function signOut() {
+    const { error } = await authClient.signOut().catch(() => ({ error: true }));
+    if (error) return toast({ text: "Could not sign out. Please try again." });
+    window.location.assign("/sign-in"); // a full load, so nothing from this account stays in memory
   }
 
   const row =
@@ -139,7 +149,12 @@ function Settings() {
           if (chosen) void restore(chosen);
         }}
       />
-      <p className="px-3 pt-2 text-xs leading-5 text-cover-soft">Everything is saved only in this browser.</p>
+      <button type="button" className={row} onClick={signOut}>
+        <LogOut size={16} /> Sign out
+      </button>
+      <p title={email} className="truncate px-3 pt-2 text-xs leading-5 text-cover-soft">
+        {email}
+      </p>
     </div>
   );
 }

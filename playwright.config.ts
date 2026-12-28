@@ -1,12 +1,13 @@
 import { defineConfig } from "@playwright/test";
 
 // Uses the Edge that is already installed, so there is no browser to download.
-// Run "npm run build" first. Port 4701 keeps tests away from the app you are using on 4700.
+// Started by scripts/test.mjs. Port 4701 keeps tests away from the app you are using on 4700.
 export default defineConfig({
   testDir: "tests",
   timeout: 40_000,
   globalTimeout: 300_000,
-  workers: 2,
+  workers: 5,
+  fullyParallel: true,
   reporter: "list",
   use: { baseURL: "http://localhost:4701", channel: "msedge", headless: true, actionTimeout: 6_000 },
   webServer: {

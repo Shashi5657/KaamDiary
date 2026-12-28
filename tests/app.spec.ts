@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
-import { addNote, addProject, addTodo, openSection } from "./helpers";
+import { expect } from "@playwright/test";
+import { addNote, addProject, addTodo, openSection, randomIp, signUp, test } from "./helpers";
 
 const problems: string[] = [];
 test.beforeEach(({ page }) => {
@@ -30,18 +30,8 @@ test("project: add, edit, reload, delete with everything inside", async ({ page 
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("link", { name: "New website" })).toHaveCount(0);
 
-  const left = await page.evaluate(
-    () =>
-      new Promise<number>((resolve, reject) => {
-        const open = indexedDB.open("kaamdiary");
-        open.onerror = () => reject(open.error);
-        open.onsuccess = () => {
-          const count = open.result.transaction("todos").objectStore("todos").count();
-          count.onsuccess = () => resolve(count.result);
-        };
-      }),
-  );
-  expect(left).toBe(0);
+  const left = await (await page.request.get("/api/backup")).json();
+  expect(left).toMatchObject({ projects: [], notes: [], todos: [], questions: [] });
 });
 
 test("a project needs a title", async ({ page }) => {
@@ -183,7 +173,7 @@ test("markdown from a note can't run scripts", async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { hacked?: number }).hacked)).toBeUndefined();
 });
 
-test("backup: download, restore in an empty browser, refuse a wrong file", async ({ page, browser }, info) => {
+test("backup: download, restore in another account, refuse a wrong file", async ({ page, browser }, info) => {
   await addProject(page, "Work");
   await addTodo(page, "Keep me safe");
   await page.goto("/");
@@ -193,7 +183,9 @@ test("backup: download, restore in an empty browser, refuse a wrong file", async
   ]);
   const text = await readFile(await download.path(), "utf8");
 
-  const other = await (await browser.newContext({ ...info.project.use })).newPage();
+  const context = await browser.newContext({ ...info.project.use, extraHTTPHeaders: { "x-forwarded-for": randomIp() } });
+  await signUp(context);
+  const other = await context.newPage();
   await other.goto("http://localhost:4701/");
   await other.getByLabel("Backup file").setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from('{"a":1}') });
   await expect(other.getByText("not a KaamDiary backup")).toBeVisible();

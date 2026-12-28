@@ -8,29 +8,66 @@ Each project has three sections:
 - **To-dos:** short term or long term. Click the dot to mark one as done
 - **Questions:** things to ask a senior, a client or anyone else
 
-You can type or speak in every add and edit box.
+You can type or speak in every add and edit box. Everyone signs in with an email and password,
+and sees only their own data.
+
+## Set it up once
+
+Needs Node 20.9 or newer and PostgreSQL.
+
+1. Create an empty database called `kaamdiary`.
+2. `npm install`
+3. `npm run setup` makes a `.env` file with a random secret in it.
+4. Open `.env` and put your PostgreSQL password in `DATABASE_URL`.
+5. `npm run db:migrate` creates the tables.
+6. `npm run build`
 
 ## Run it
 
-Needs Node 20.9 or newer.
-
 ```
-npm install
-npm run build
 npm start
 ```
 
 Open http://localhost:4700. While changing the code, use `npm run dev` instead.
 
-Always use the same address and the same browser. The data belongs to that pair, so
-`127.0.0.1:4700` or another browser will look empty.
+After getting new code, run `npm install`, `npm run db:migrate` and `npm run build` again.
 
-## Where the data lives
+## Notes from before accounts
 
-In IndexedDB, the database built into the browser. Nothing goes to a server.
+The first version kept everything in the browser. Sign in with that same browser and the same
+address, and KaamDiary offers to move those projects into your account. The old copy in the
+browser is not deleted.
 
-Clearing the browser's site data also deletes your notes, so use **Download backup** now and then.
-**Restore backup** adds what is missing and keeps the newer copy of anything that is on both sides.
+## How the code is arranged
+
+```
+src/app/(auth)/             sign-in and sign-up pages
+src/app/(app)/              pages that need an account
+src/app/api/                the API
+src/components/             screens and small UI parts
+src/lib/schemas.ts          what valid data looks like (checked by the API)
+src/lib/storage/types.ts    DiaryStore: everything the screens may do with data
+src/lib/storage/api.ts      the version of it that calls the API
+src/lib/use-voice.ts        speech to text
+src/server/auth.ts          sign-in settings (Better Auth)
+src/server/api.ts           withUser(): checks who is asking, on every diary route
+src/server/diary.ts         all database queries
+src/server/db/schema.ts     the tables
+drizzle/                    database migrations
+```
+
+## How the data is protected
+
+- Every route goes through `withUser()`, and every query filters by the user's id. Another
+  person's item answers "not found".
+- The tables use `(user_id, id)` as the key, and the link from an item to its project includes
+  `user_id`. So PostgreSQL itself refuses an item that points to someone else's project.
+- Better Auth stores a hash of the password, never the password. The session cookie can't be
+  read by scripts. Repeated sign-in tries are slowed down.
+- Changes are accepted only from the app's own address.
+- Markdown is turned into React elements, never into raw HTML, so a note can't run a script.
+
+There is no "forgot password" yet, because that needs an email service.
 
 ## Voice typing
 
@@ -41,29 +78,17 @@ Uses the browser's own speech recognition.
 - The browser may send the sound to its own online speech service (Google for Chrome, Microsoft for Edge).
   Don't speak passwords or client secrets.
 
-## How the code is arranged
+## Changing the tables
 
-```
-src/app/                 pages
-src/components/          screens and small UI parts
-src/lib/storage/types.ts       DiaryStore: everything the screens may do with data
-src/lib/storage/indexeddb.ts   the browser database version of it
-src/lib/storage/index.ts       one line that picks which version is used
-src/lib/use-voice.ts     speech to text
-```
-
-The screens only know `DiaryStore`. Every method in it is async, so a version that calls an API
-can replace the browser one without changing the screens.
-
-Markdown is turned into React elements, never into raw HTML. HTML in a note is dropped, and
-links such as `javascript:` are removed.
+Edit `src/server/db/schema.ts`, then run `npm run db:generate` and `npm run db:migrate`.
 
 ## Tests
 
+Create a second, empty database and set `TEST_DATABASE_URL` in `.env`. Then:
+
 ```
-npm run build
 npm test
 ```
 
-They run in a hidden Microsoft Edge window at desktop and phone size, on port 4701, with an empty
-browser profile. Your own data is not touched. Voice is tested with a pretend speech engine.
+They run in a hidden Microsoft Edge window at desktop and phone size, on port 4701, with their own
+build folder and database. Your own data is not touched. Voice is tested with a pretend speech engine.

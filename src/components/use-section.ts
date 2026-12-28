@@ -12,13 +12,17 @@ export function useSection<Item extends { id: string }, Input>(
   itemName: string,
 ) {
   const toast = useToast();
-  const { items, error, reload } = useList(useCallback(() => collection.list(projectId), [collection, projectId]));
+  const { items, error, reload, change } = useList(useCallback(() => collection.list(projectId), [collection, projectId]));
 
-  /** Runs a change, then loads the list again. Returns false if it failed, so the form can keep its text. */
-  async function change(work: () => Promise<unknown>) {
+  /**
+   * Saves something, then shows the result. Returns false if it failed, so the form can keep its text.
+   * `show` updates the list on screen, which saves a second trip to the server.
+   */
+  async function save<Result>(work: () => Promise<Result>, show: (items: Item[], result: Result) => Item[]) {
     try {
-      await work();
-      await reload();
+      const result = await work();
+      if (items) change((now) => show(now, result));
+      else await reload();
       return true;
     } catch (e) {
       toast({ text: `Not saved. ${errorText(e)}` });
@@ -29,12 +33,23 @@ export function useSection<Item extends { id: string }, Input>(
   return {
     items,
     error,
-    add: (input: Input) => change(() => collection.create(projectId, input)),
-    edit: (id: string, changes: Partial<Input>) => change(() => collection.update(id, changes)),
+    add: (input: Input) =>
+      save(
+        () => collection.create(projectId, input),
+        (now, item) => [item, ...now],
+      ),
+    edit: (id: string, changes: Partial<Input>) =>
+      save(
+        () => collection.update(id, changes),
+        (now, item) => now.map((old) => (old.id === id ? item : old)),
+      ),
     async remove(item: Item) {
-      if (await change(() => collection.remove(item.id))) {
-        toast({ text: `${itemName} deleted`, undo: () => void change(() => collection.restore(item)) });
-      }
+      const undo = () => void collection.restore(item).then(reload, (e) => toast({ text: errorText(e) }));
+      const removed = await save(
+        () => collection.remove(item.id),
+        (now) => now.filter((old) => old.id !== item.id),
+      );
+      if (removed) toast({ text: `${itemName} deleted`, undo });
     },
   };
 }

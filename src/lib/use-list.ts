@@ -26,6 +26,12 @@ export function useList<Item>(fetchList: () => Promise<Item[]>) {
     }
   }, [fetchList]);
 
+  /** Changes the list on screen without asking the server for all of it again. */
+  const change = useCallback((next: (items: Item[]) => Item[]) => {
+    latest.current++; // a load that already started would bring back the old list
+    setItems((now) => next(now ?? []));
+  }, []);
+
   useEffect(() => {
     void reload();
     // Another tab may have changed the data while this one was in the background.
@@ -34,5 +40,5 @@ export function useList<Item>(fetchList: () => Promise<Item[]>) {
     return () => window.removeEventListener("focus", onFocus);
   }, [reload]);
 
-  return { items, error, reload };
+  return { items, error, reload, change };
 }

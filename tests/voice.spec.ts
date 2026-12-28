@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { addProject, openSection } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { addProject, openSection, test } from "./helpers";
 
 // A pretend speech engine, so these tests check our code and not a cloud service.
 async function fakeSpeech(page: Page) {

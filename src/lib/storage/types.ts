@@ -1,7 +1,7 @@
 import type {
   Note, NoteInput, Project, ProjectInput, Question, QuestionInput, Todo, TodoInput,
 } from "@/lib/types";
-import type { Backup } from "./backup";
+import type { Backup } from "@/lib/schemas";
 
 /** Notes, to-dos and questions all behave the same, so they share one shape. */
 export interface Collection<Item, Input> {
@@ -16,9 +16,9 @@ export interface Collection<Item, Input> {
 /**
  * The only door between the screens and the data.
  *
- * Every method is async, even though the browser database is local, so a
- * version that calls an API with fetch() can replace it without touching
- * any component.
+ * Phase 1 kept everything in the browser database. Because every method was
+ * already async, the API version could replace it without rewriting the
+ * screens.
  */
 export interface DiaryStore {
   projects: {
