@@ -48,7 +48,7 @@ export function MoveNotes() {
           {error}
         </p>
       )}
-      <div className="mt-2.5 flex flex-wrap gap-2">
+      <div className="mt-2.5 flex flex-wrap gap-1">
         <button
           type="button"
           disabled={moving}
