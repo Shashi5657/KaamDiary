@@ -81,6 +81,5 @@
 /* Note cards: fades only text that is really cut off. Matches the card's max height of 144px. */
 @utility fade-out {
   mask-image: linear-gradient(#000 104px, transparent 144px);
-
-  & .md :is(h1, h2, h3) { font-size: 1em; }
 }
+.fade-out .md :is(h1, h2, h3) { font-size: 1em; }
