@@ -2,6 +2,7 @@ import { colorOf, COLORS } from "@/lib/colors";
 import type { Project } from "@/lib/types";
 
 const SIZES = {
+  xs: "size-4 rounded-sm text-[10px]",
   sm: "size-6 rounded-md text-xs",
   md: "size-9 rounded-lg text-base",
   lg: "size-12 rounded-xl text-xl",

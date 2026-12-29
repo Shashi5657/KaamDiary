@@ -4,7 +4,7 @@ import { guestTest, ORIGIN, randomIp, signUp, test } from "./helpers";
 const headers = { origin: ORIGIN };
 const bodies = {
   notes: { kind: "simple", title: "", body: "secret note" },
-  todos: { text: "secret to-do", term: "short", done: false },
+  todos: { text: "secret to-do", term: "short", done: false, due: "2026-12-29" },
   questions: { text: "secret question", askTo: "" },
 } as const;
 const sections = Object.keys(bodies) as (keyof typeof bodies)[];
@@ -32,6 +32,8 @@ test("one user can't read, change or delete another user's data", async ({ reque
   const them = stranger.request;
 
   expect(await (await them.get("/api/projects")).json()).toEqual([]);
+  expect(await (await mine.get("/api/agenda?until=2026-12-29")).json()).toHaveLength(1);
+  expect(await (await them.get("/api/agenda?until=2026-12-29")).json()).toEqual([]);
   expect((await them.patch(`/api/projects/${project.id}`, { headers, data: { title: "Stolen" } })).status()).toBe(404);
   await them.delete(`/api/projects/${project.id}`, { headers });
   for (const section of sections) {
@@ -56,7 +58,7 @@ guestTest("signed-out requests get nothing", async ({ request }) => {
   const calls = [
     ["GET", "/api/projects"], ["POST", "/api/projects"], ["PATCH", "/api/projects/x"], ["DELETE", "/api/projects/x"],
     ["GET", "/api/projects/x/notes"], ["POST", "/api/projects/x/notes"], ["PATCH", "/api/items/notes/x"],
-    ["PUT", "/api/items/notes/x"], ["DELETE", "/api/items/notes/x"], ["GET", "/api/backup"], ["POST", "/api/backup"],
+    ["PUT", "/api/items/notes/x"], ["DELETE", "/api/items/notes/x"], ["GET", "/api/agenda?until=2026-12-29"], ["GET", "/api/backup"], ["POST", "/api/backup"],
   ];
   for (const [method, url] of calls) {
     const response = await request.fetch(url, { method, headers, data: method === "GET" ? undefined : {} });
@@ -118,10 +120,11 @@ test("changing one thing about a project leaves the rest, and old backups still 
   expect(answer).toMatchObject({ title: "Renamed", pinned: true, archived: true, color: "teal" });
   expect((await mine.patch(url, { headers, data: { color: "red; background: url(x)" } })).status()).toBe(400);
 
-  // A backup from before projects had a color, a pin and an archive
-  const old = { app: "kaamdiary", version: 1, exportedAt: "", notes: [], todos: [], questions: [], projects: [{ id: "old", title: "Old", description: "", createdAt: 1, updatedAt: 1 }] };
+  // A backup from before projects had a color, a pin and an archive, and to-dos a due date
+  const old = { app: "kaamdiary", version: 1, exportedAt: "", notes: [], todos: [{ id: "t", projectId: "old", text: "Old one", term: "short", done: true, createdAt: 1, updatedAt: 1 }], questions: [], projects: [{ id: "old", title: "Old", description: "", createdAt: 1, updatedAt: 1 }] };
   expect((await mine.post("/api/backup", { headers, data: old })).status()).toBe(200);
   const list = await (await mine.get("/api/projects")).json();
-  expect(list.find((p: { id: string }) => p.id === "old")).toMatchObject({ color: null, pinned: false, archived: false, openTodos: 0 });
+  expect(list.find((p: { id: string }) => p.id === "old")).toMatchObject({ color: null, pinned: false, archived: false, openTodos: 0, due: 0 });
+  expect(await (await mine.get("/api/projects/old/todos")).json()).toMatchObject([{ text: "Old one", due: null }]);
   expect(list.find((p: { id: string }) => p.id === project.id)).toMatchObject({ notes: 1, openTodos: 1, questions: 1 });
 });

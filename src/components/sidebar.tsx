@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, Download, LayoutGrid, LogOut, Plus, Search, Upload } from "lucide-react";
+import { CalendarCheck, ChevronsUpDown, Download, LayoutGrid, LogOut, Plus, Search, Upload } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, type ReactNode } from "react";
@@ -26,6 +26,7 @@ export function Sidebar({ email }: { email: string }) {
   const pathname = usePathname();
 
   const active = projects?.filter((p) => !p.archived) ?? [];
+  const dueNow = active.reduce((sum, p) => sum + p.due, 0);
   const pinned = active.filter((p) => p.pinned).sort((a, b) => a.title.localeCompare(b.title));
   const others = active.filter((p) => !p.pinned);
   const recent = others.slice(0, RECENT);
@@ -48,6 +49,12 @@ export function Sidebar({ email }: { email: string }) {
           <Search size={16} /> Search projects
           <kbd className="ml-auto font-sans text-xs max-lg:hidden">Ctrl K</kbd>
         </button>
+        <Row href="/today" here={pathname === "/today"} count={dueNow} title={dueNow ? `${dueNow} due today or late` : undefined} strong>
+          <span className="flex size-6 items-center justify-center">
+            <CalendarCheck size={17} />
+          </span>
+          Today
+        </Row>
         <Row href="/" here={pathname === "/"} count={active.length}>
           <span className="flex size-6 items-center justify-center">
             <LayoutGrid size={17} />
@@ -115,7 +122,22 @@ function Group({ title, action, children }: { title: string; action?: ReactNode;
   );
 }
 
-function Row({ href, here, count, title, children }: { href: string; here: boolean; count: number; title?: string; children: ReactNode }) {
+function Row({
+  href,
+  here,
+  count,
+  title,
+  strong = false,
+  children,
+}: {
+  href: string;
+  here: boolean;
+  count: number;
+  title?: string;
+  /** For a number that asks for attention. */
+  strong?: boolean;
+  children: ReactNode;
+}) {
   return (
     <Link
       href={href}
@@ -127,7 +149,7 @@ function Row({ href, here, count, title, children }: { href: string; here: boole
     >
       {children}
       {count > 0 && (
-        <span aria-hidden="true" className="ml-auto pl-2 text-xs font-medium text-shell-soft tabular-nums">
+        <span aria-hidden="true" className={`ml-auto text-xs tabular-nums ${strong ? "rounded-full bg-sun px-1.5 py-px font-bold text-shell" : "pl-2 font-medium text-shell-soft"}`}>
           {count}
         </span>
       )}

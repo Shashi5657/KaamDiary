@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { and, count, desc, eq, getTableColumns, max, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, getTableColumns, isNull, lte, max, or, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import type { z } from "zod";
 import type { Backup, projectChanges, projectInput, SectionName, sectionInputs, sectionItems } from "@/lib/schemas";
@@ -54,13 +54,19 @@ async function needsProject<T>(work: Promise<T>) {
 
 /* ---------- Projects ---------- */
 
-/** All projects with what is waiting inside each, the most recently used first. One query, however many there are. */
-export async function listProjects(userId: string) {
+/**
+ * All projects with what is waiting inside each, the most recently used first. One query, however
+ * many there are. The browser says what day it is: the server may be in another time zone.
+ */
+export async function listProjects(userId: string, today: string | null) {
   const tally = (table: typeof note | typeof todo | typeof question, name: string) =>
     db
       .select({
         projectId: table.projectId,
         amount: (table === todo ? sql<number>`count(*) filter (where not ${todo.done})` : count()).mapWith(Number).as(`${name}_amount`),
+        due: (table === todo ? sql<number>`count(*) filter (where not ${todo.done} and ${todo.due} <= ${today}::date)` : sql<number>`0`)
+          .mapWith(Number)
+          .as(`${name}_due`),
         last: max(table.updatedAt).as(`${name}_last`),
       })
       .from(table)
@@ -74,7 +80,7 @@ export async function listProjects(userId: string) {
   const activeAt = sql<number>`greatest(${project.createdAt}, ${notes.last}, ${todos.last}, ${questions.last})`.mapWith(project.updatedAt);
 
   const rows = await db
-    .select({ ...getTableColumns(project), notes: amount(notes), openTodos: amount(todos), questions: amount(questions), activeAt })
+    .select({ ...getTableColumns(project), notes: amount(notes), openTodos: amount(todos), questions: amount(questions), due: sql<number>`coalesce(${todos.due}, 0)`.mapWith(Number), activeAt })
     .from(project)
     .leftJoin(notes, eq(notes.projectId, project.id))
     .leftJoin(todos, eq(todos.projectId, project.id))
@@ -100,6 +106,25 @@ export async function updateProject(userId: string, id: string, changes: z.infer
 /** The database removes the notes, to-dos and questions of the project with it (on delete cascade). */
 export async function removeProject(userId: string, id: string) {
   await db.delete(project).where(and(eq(project.userId, userId), eq(project.id, id)));
+}
+
+/* ---------- Today ---------- */
+
+export async function listAgenda(userId: string, until: string) {
+  const rows = await db
+    .select(getTableColumns(todo))
+    .from(todo)
+    .innerJoin(project, and(eq(project.userId, todo.userId), eq(project.id, todo.projectId)))
+    .where(
+      and(
+        eq(todo.userId, userId),
+        eq(todo.done, false),
+        eq(project.archived, false),
+        or(lte(todo.due, until), and(isNull(todo.due), eq(todo.term, "short"))),
+      ),
+    )
+    .orderBy(asc(todo.due), desc(todo.createdAt), todo.id); // to-dos without a date come last
+  return rows.map(hideOwner);
 }
 
 /* ---------- Notes, to-dos and questions ---------- */

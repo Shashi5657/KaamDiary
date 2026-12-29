@@ -6,15 +6,18 @@ import { errorText, useList } from "@/lib/use-list";
 import { useProjects } from "./projects-context";
 import { useToast } from "./toast";
 
-/** List, add, edit and delete for one section of a project. */
-export function useSection<Item extends { id: string }, Input>(
+/**
+ * Add, edit and delete for a list of notes, to-dos or questions.
+ * `load` says which ones are in the list. It must be stable (useCallback).
+ */
+export function useItems<Item extends { id: string }, Input>(
   collection: Collection<Item, Input>,
-  projectId: string,
+  load: () => Promise<Item[]>,
   itemName: string,
 ) {
   const toast = useToast();
   const { reload: reloadCounts } = useProjects(); // the numbers in the sidebar and on the tabs
-  const { items, error, reload, change } = useList(useCallback(() => collection.list(projectId), [collection, projectId]));
+  const { items, error, reload, change } = useList(load);
 
   /**
    * Saves something, then shows the result. Returns false if it failed, so the form can keep its text.
@@ -37,7 +40,7 @@ export function useSection<Item extends { id: string }, Input>(
     items,
     error,
     reload,
-    add: (input: Input) =>
+    add: (projectId: string, input: Input) =>
       save(
         () => collection.create(projectId, input),
         (now, item) => [item, ...now],
@@ -47,6 +50,16 @@ export function useSection<Item extends { id: string }, Input>(
         () => collection.update(id, changes),
         (now, item) => now.map((old) => (old.id === id ? item : old)),
       ),
+    /** Changes several at once, each in its own way. */
+    async editMany(all: { id: string; changes: Partial<Input> }[]) {
+      const saved = await save(
+        () => Promise.all(all.map(({ id, changes }) => collection.update(id, changes))),
+        (now, changed) => now.map((old) => changed.find((item) => item.id === old.id) ?? old),
+      );
+      // Some may have been saved before one failed, so ask what is really there now.
+      if (!saved) await Promise.all([reload(), reloadCounts()]);
+      return saved;
+    },
     async remove(item: Item) {
       const undo = () => void collection.restore(item).then(() => Promise.all([reload(), reloadCounts()]), (e) => toast({ text: errorText(e) }));
       const removed = await save(
@@ -56,4 +69,10 @@ export function useSection<Item extends { id: string }, Input>(
       if (removed) toast({ text: `${itemName} deleted`, undo });
     },
   };
+}
+
+/** The same for one section of one project. */
+export function useSection<Item extends { id: string }, Input>(collection: Collection<Item, Input>, projectId: string, itemName: string) {
+  const { add, ...rest } = useItems(collection, useCallback(() => collection.list(projectId), [collection, projectId]), itemName);
+  return { ...rest, add: (input: Input) => add(projectId, input) };
 }

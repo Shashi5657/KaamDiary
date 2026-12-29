@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+
+/** The smallest space between a panel and the side of the screen. */
+const EDGE = 8;
 
 /** A button that opens a small panel. Closes on Escape, on a click outside and after choosing something. */
 export function Menu({
@@ -20,6 +23,17 @@ export function Menu({
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  // The button can be anywhere, so move the panel back if a part of it would be off the screen.
+  useLayoutEffect(() => {
+    if (!open || !panel.current) return;
+    const { left, right } = panel.current.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    const move = left < EDGE ? EDGE - left : Math.min(0, width - EDGE - right);
+    if (move) panel.current.style.translate = `${move}px`;
+    panel.current.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -55,7 +69,8 @@ export function Menu({
       </button>
       {open && (
         <div
-          className={`absolute z-30 min-w-52 rounded-xl border border-line bg-sheet p-1.5 text-ink shadow-[0_12px_32px_rgb(20_16_30/0.18)] ${panelClass}`}
+          ref={panel}
+          className={`absolute z-30 min-w-52 scroll-mb-3 rounded-xl border border-line bg-sheet p-1.5 text-ink shadow-[0_12px_32px_rgb(20_16_30/0.18)] ${panelClass}`}
           onClick={(e) => (e.target as Element).closest("button, a") && setOpen(false)}
         >
           {children}

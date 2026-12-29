@@ -33,11 +33,11 @@ export function VoiceField({
   placeholder?: string;
   autoFocus?: boolean;
   className?: string;
-  /** One line: the mic and the buttons sit beside the text instead of under it. */
+  /** One line on a wide screen: everything sits beside the text instead of under it. */
   inline?: boolean;
   /** The buttons after the mic, such as Add. */
   actions?: ReactNode;
-  /** More fields, shown in the row under the text. */
+  /** More fields, shown before the mic. */
   children?: ReactNode;
 }) {
   const box = useRef<HTMLTextAreaElement>(null);
@@ -95,7 +95,7 @@ export function VoiceField({
 
   return (
     <div className="flex min-h-0 flex-col rounded-xl border border-line bg-sheet transition-shadow has-[textarea:focus]:border-brand has-[textarea:focus]:shadow-[0_0_0_3px_var(--color-brand-tint)]">
-      <div className="flex min-h-0 items-end">
+      <div className={`flex min-h-0 items-end ${inline ? "max-sm:flex-wrap" : ""}`}>
         <textarea
           ref={box}
           rows={1}
@@ -114,10 +114,11 @@ export function VoiceField({
             e.preventDefault();
             onEnter();
           }}
-          className={`min-w-0 flex-1 bg-transparent px-4 py-3.5 text-[15px] leading-6 outline-none placeholder:text-soft ${className}`}
+          className={`min-w-0 flex-1 bg-transparent ${inline ? "max-sm:basis-full max-sm:pb-1" : ""} px-4 py-3.5 text-[15px] leading-6 outline-none placeholder:text-soft ${className}`}
         />
         {inline && (
-          <div className="flex shrink-0 gap-1 p-1.5">
+          <div className="flex shrink-0 items-center gap-1 p-1.5 max-sm:w-full">
+            {children && <div className="max-sm:mr-auto">{children}</div>}
             {mic}
             {actions}
           </div>

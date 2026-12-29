@@ -15,6 +15,13 @@
       "when": 1798561744682,
       "tag": "0001_project_color_pin_archive",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798564457704,
+      "tag": "0002_todo_due",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { dayOf } from "@/lib/dates";
 import type { SectionName } from "@/lib/schemas";
 import type { Collection, DiaryStore } from "./types";
 
@@ -35,7 +36,7 @@ function collection<Item extends { id: string }, Input>(section: SectionName): C
 /** Keeps the diary in the signed-in user's account. */
 export const apiStore: DiaryStore = {
   projects: {
-    list: () => call("GET", "projects"),
+    list: () => call("GET", `projects?today=${dayOf(new Date())}`),
     create: (input) => call("POST", "projects", input),
     update: (id, changes) => call("PATCH", `projects/${part(id)}`, changes),
     remove: (id) => call("DELETE", `projects/${part(id)}`),
@@ -43,6 +44,7 @@ export const apiStore: DiaryStore = {
   notes: collection("notes"),
   todos: collection("todos"),
   questions: collection("questions"),
+  agenda: (until) => call("GET", `agenda?until=${until}`),
   exportAll: () => call("GET", "backup"),
   importAll: (backup) => call("POST", "backup", backup),
 };

@@ -120,7 +120,7 @@ test("the diary from before accounts can be moved into the account, once", async
 
   const saved = await (await page.request.get("/api/backup")).json();
   expect(saved.todos).toEqual([
-    { id: "t1", projectId: "p1", text: "Old to-do", term: "long", done: true, createdAt: 1766900000123, updatedAt: 1766900000456 },
+    { id: "t1", projectId: "p1", text: "Old to-do", term: "long", done: true, due: null, createdAt: 1766900000123, updatedAt: 1766900000456 },
   ]);
   await page.goto("/");
   await expect(page.getByRole("main").getByRole("link", { name: "Old project" })).toBeVisible();

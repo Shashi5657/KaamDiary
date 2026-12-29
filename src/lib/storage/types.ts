@@ -1,6 +1,7 @@
 import type {
   Note, NoteInput, Project, ProjectInput, ProjectSummary, Question, QuestionInput, Todo, TodoInput,
 } from "@/lib/types";
+import type { Day } from "@/lib/dates";
 import type { Backup } from "@/lib/schemas";
 
 /** Notes, to-dos and questions all behave the same, so they share one shape. */
@@ -31,6 +32,8 @@ export interface DiaryStore {
   notes: Collection<Note, NoteInput>;
   todos: Collection<Todo, TodoInput>;
   questions: Collection<Question, QuestionInput>;
+  /** Open to-dos of all active projects: due up to that day, or short term without a date. */
+  agenda(until: Day): Promise<Todo[]>;
   exportAll(): Promise<Backup>;
   /** Adds what is missing. If an item exists on both sides, the newer one stays. */
   importAll(backup: Backup): Promise<void>;

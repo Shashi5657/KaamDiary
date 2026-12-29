@@ -5,7 +5,7 @@ One place for project work: notes, to-dos and questions. ("Kaam" means work.)
 Each project has three tabs:
 
 - **Notes:** simple text or markdown
-- **To-dos:** short term or long term. Click the dot to mark one as done
+- **To-dos:** short term or long term, with an optional due date. Click the dot to mark one as done
 - **Questions:** things to ask a senior, a client or anyone else
 
 You can type or speak in every add and edit box. Everyone signs in with an email and password,
@@ -48,6 +48,7 @@ src/components/             screens and small UI parts
 src/lib/schemas.ts          what valid data looks like (checked by the API)
 src/lib/storage/types.ts    DiaryStore: everything the screens may do with data
 src/lib/storage/api.ts      the version of it that calls the API
+src/lib/dates.ts            due dates: calendar days without a time, so no time zone can move them
 src/lib/use-voice.ts        speech to text
 src/server/auth.ts          sign-in settings (Better Auth)
 src/server/api.ts           withUser(): checks who is asking, on every diary route
@@ -83,6 +84,8 @@ Uses the browser's own speech recognition.
 - **Sidebar:** pinned projects and the 8 used last. The rest are on the "All projects" page.
 - **Ctrl+K** (or Cmd+K) finds any project by name or description, and can create a new one.
 - **Archive** a finished project to take it out of the way without losing anything.
+- **Today** collects what is late, due today or due in the next 7 days, from all active projects.
+  It also lists short term to-dos without a date, so you can choose what to do next.
 - **To-dos** show one term at a time. Finished ones move to a closed "Completed" group the next
   time you open the list. Search appears once there are more than 6, and long lists load 50 at a time.
 - **Questions** can be filtered by the person to ask.

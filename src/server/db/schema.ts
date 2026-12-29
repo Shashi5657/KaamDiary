@@ -1,6 +1,7 @@
 import {
-  bigint, boolean, customType, foreignKey, index, integer, pgEnum, pgTable, primaryKey, text, timestamp,
+  bigint, boolean, customType, date, foreignKey, index, integer, pgEnum, pgTable, primaryKey, text, timestamp,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import type { ProjectColor } from "../../lib/colors";
 
 /* ---------- Sign-in tables. Better Auth decides these columns. ---------- */
@@ -131,11 +132,19 @@ export const note = pgTable(
 
 export const todo = pgTable(
   "todo",
-  { ...inProject(), text: text("text").notNull(), term: todoTerm("term").notNull(), done: boolean("done").notNull() },
+  {
+    ...inProject(),
+    text: text("text").notNull(),
+    term: todoTerm("term").notNull(),
+    done: boolean("done").notNull(),
+    due: date("due", { mode: "string" }), // a calendar day without a time, so no time zone can move it
+  },
   (t) => [
     primaryKey({ columns: [t.userId, t.id] }),
     foreignKey({ name: "todo_project_fk", columns: [t.userId, t.projectId], foreignColumns: [project.userId, project.id] }).onDelete("cascade"),
     index("todo_project_idx").on(t.userId, t.projectId),
+    // For the Today page. It holds only open to-dos with a date, so it stays small.
+    index("todo_due_idx").on(t.userId, t.due).where(sql`not done and due is not null`),
   ],
 );
 

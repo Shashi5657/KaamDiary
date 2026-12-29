@@ -1,4 +1,4 @@
-import { sectionInputs, sectionItems } from "@/lib/schemas";
+import { sectionChanges, sectionItems } from "@/lib/schemas";
 import { sectionName, withUser } from "@/server/api";
 import { removeItem, restoreItem, updateItem } from "@/server/diary";
 
@@ -6,7 +6,7 @@ type Params = { section: string; id: string };
 
 export const PATCH = withUser<Params>(async (userId, request, { section, id }) => {
   const name = sectionName(section);
-  return updateItem(userId, name, id, sectionInputs[name].partial().parse(await request.json()));
+  return updateItem(userId, name, id, sectionChanges[name].parse(await request.json()));
 });
 
 export const DELETE = withUser<Params>(async (userId, _request, { section, id }) =>
