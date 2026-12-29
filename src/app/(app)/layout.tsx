@@ -6,5 +6,5 @@ import { getUser } from "@/server/auth";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
   if (!user) redirect("/sign-in");
-  return <AppShell email={user.email}>{children}</AppShell>;
+  return <AppShell email={user.email} demo={user.isDemo}>{children}</AppShell>;
 }

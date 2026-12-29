@@ -34,6 +34,8 @@ export interface DiaryStore {
   questions: Collection<Question, QuestionInput>;
   /** Open to-dos of all active projects: due up to that day, or short term without a date. */
   agenda(until: Day): Promise<Todo[]>;
+  /** Fills the empty account of a guest who starts the demo. */
+  startDemo(today: Day): Promise<void>;
   exportAll(): Promise<Backup>;
   /** Adds what is missing. If an item exists on both sides, the newer one stays. */
   importAll(backup: Backup): Promise<void>;

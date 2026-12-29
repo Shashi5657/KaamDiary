@@ -66,6 +66,9 @@ Next.js, React, TypeScript, Tailwind CSS, PostgreSQL, Drizzle ORM, Better Auth, 
 - **The database also keeps users apart.** Every query filters by the user's id, and the link from an
   item to its project includes the user's id. PostgreSQL itself refuses an item in someone else's project.
 - **One query for the project list.** All the counts come back together, not with one query per project.
+- **Every visitor gets their own demo.** "Try the demo" makes a guest account and fills it with sample
+  projects. Visitors never see each other's text, and nothing resets while somebody is using it.
+  A demo ends after a day. It is deleted when its visitor comes back, or when the next demo starts.
 - **A ticked to-do stays in its place, crossed out.** Nothing jumps, and a wrong click is easy to undo.
   It moves to "Completed" the next time the list is opened.
 - **The screens don't know where the data is.** They use one interface, `DiaryStore`. The first version
@@ -73,7 +76,7 @@ Next.js, React, TypeScript, Tailwind CSS, PostgreSQL, Drizzle ORM, Better Auth, 
 
 ## What is missing
 
-- There is no online version to try yet. It runs on your own computer.
+- There is no online version to try yet. The steps to put one online are below.
 - There is no "forgot password", because that needs an email service.
 - Voice typing doesn't work in Firefox, which has no speech recognition.
 
@@ -97,6 +100,23 @@ npm start
 Open http://localhost:4700. While changing the code, use `npm run dev` instead.
 
 After getting new code, run `npm install`, `npm run db:migrate` and `npm run build` again.
+
+## Put it online
+
+Free on [Vercel](https://vercel.com) (website and API) and [Neon](https://neon.com) (database).
+
+1. **Database:** create a new project on Neon, in Singapore, only for KaamDiary. Copy its connection string.
+2. **Secret:** make a new one, not the one from your own `.env`:
+   `node -p "require('crypto').randomBytes(32).toString('base64url')"`
+3. **Website:** on Vercel, import this repository. Before the first deploy, add two environment
+   variables, for **Production** only: `DATABASE_URL` (the Neon connection string) and
+   `BETTER_AUTH_SECRET` (the new secret).
+4. Deploy. Each deploy updates the tables first, and stops if that fails.
+
+The address comes from Vercel. If you use your own domain, set `BETTER_AUTH_URL` to it, such as
+`https://diary.example.com`. Sign-in works only at that one address, not on Vercel's preview links.
+
+Vercel accepts at most 4.5 MB at once, so a very large backup can't be restored there.
 
 ## Tests
 
@@ -123,7 +143,8 @@ src/lib/dates.ts            due dates: calendar days without a time, so no time 
 src/lib/use-voice.ts        speech to text
 src/server/auth.ts          sign-in settings (Better Auth)
 src/server/api.ts           withUser(): checks who is asking, on every diary route
-src/server/diary.ts         all database queries
+src/server/diary.ts         all diary queries
+src/server/demo.ts          the demo: sample projects, and deleting old demos
 src/server/db/schema.ts     the tables
 drizzle/                    database migrations
 ```

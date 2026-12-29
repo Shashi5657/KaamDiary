@@ -4,6 +4,8 @@ import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { dayOf } from "@/lib/dates";
+import { store } from "@/lib/storage";
 import { Logo } from "./logo";
 import { Button, ErrorNote, IconButton } from "./ui";
 
@@ -19,13 +21,32 @@ function explain(error: { status: number; message?: string }) {
   return error.message;
 }
 
-export function AuthForm({ mode }: { mode: keyof typeof TEXT }) {
+const OFFLINE = "KaamDiary can't be reached. Check your connection and try again.";
+
+export function AuthForm({ mode, inDemo = false }: { mode: keyof typeof TEXT; inDemo?: boolean }) {
   const text = TEXT[mode];
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  async function tryDemo() {
+    if (inDemo) return window.location.assign("/today");
+    setBusy(true);
+    setError("");
+    try {
+      const { error: failed } = await authClient.signIn.anonymous();
+      if (!failed) {
+        await store.startDemo(dayOf(new Date())).catch(() => {}); // an empty demo is still better than none
+        return window.location.assign("/today");
+      }
+      setError(failed.status === 429 ? "Too many demos were started from your network. Try again in an hour." : explain(failed));
+    } catch {
+      setError(OFFLINE);
+    }
+    setBusy(false);
+  }
 
   async function submit() {
     setBusy(true);
@@ -38,7 +59,7 @@ export function AuthForm({ mode }: { mode: keyof typeof TEXT }) {
       if (!failed) return window.location.assign("/"); // a full load, so nothing from another account stays in memory
       setError(explain(failed));
     } catch {
-      setError("KaamDiary can't be reached. Check your connection and try again.");
+      setError(OFFLINE);
     }
     setBusy(false);
   }
@@ -113,6 +134,19 @@ export function AuthForm({ mode }: { mode: keyof typeof TEXT }) {
           </Link>
         </p>
       </form>
+      {mode === "sign-in" && (
+        <div className="flex flex-col items-center gap-2.5 text-center text-sm text-shell-ink">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={tryDemo}
+            className="h-11 rounded-lg bg-sun px-5 text-[15px] font-semibold text-shell transition hover:brightness-95 focus-visible:outline-white disabled:opacity-60"
+          >
+            {inDemo ? "Back to the demo" : "Try the demo"}
+          </button>
+          {!inDemo && <p>No account needed. It has sample projects to play with.</p>}
+        </div>
+      )}
     </main>
   );
 }

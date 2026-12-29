@@ -16,6 +16,7 @@ async function call<Result>(method: string, path: string, body?: unknown): Promi
     throw new Error("KaamDiary can't be reached. Check that it is running and you are online.");
   }
   if (response.status === 401) throw new Error(SIGNED_OUT);
+  if (response.status === 413) throw new Error("This is too big to save in one go.");
   const answer = await response.json().catch(() => null);
   if (!response.ok) throw new Error(answer?.message ?? "The server had a problem. Please try again.");
   return answer as Result;
@@ -45,6 +46,7 @@ export const apiStore: DiaryStore = {
   todos: collection("todos"),
   questions: collection("questions"),
   agenda: (until) => call("GET", `agenda?until=${until}`),
+  startDemo: (today) => call("POST", "demo", { today }),
   exportAll: () => call("GET", "backup"),
   importAll: (backup) => call("POST", "backup", backup),
 };

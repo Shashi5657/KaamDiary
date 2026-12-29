@@ -4,6 +4,7 @@ import { Menu as MenuIcon, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { DemoBar } from "./demo-bar";
 import { Logo } from "./logo";
 import { ProjectDialog } from "./project-dialog";
 import { ProjectsProvider } from "./projects-context";
@@ -12,28 +13,33 @@ import { ShellContext } from "./shell-context";
 import { Sidebar } from "./sidebar";
 import { ToastProvider } from "./toast";
 
-export function AppShell({ email, children }: { email: string; children: ReactNode }) {
+type Props = { email: string; demo: boolean; children: ReactNode };
+
+export function AppShell({ email, demo, children }: Props) {
   return (
     <ToastProvider>
       <ProjectsProvider>
-        <Frame email={email}>{children}</Frame>
+        <Frame email={email} demo={demo}>
+          {children}
+        </Frame>
       </ProjectsProvider>
     </ToastProvider>
   );
 }
 
-function Frame({ email, children }: { email: string; children: ReactNode }) {
+function Frame({ email, demo, children }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState<"menu" | "search" | { newTitle: string } | null>(null);
   const close = () => setOpen(null);
 
   const shell = useMemo(
     () => ({
+      demo,
       newProject: (title = "") => setOpen({ newTitle: title }),
       search: () => setOpen("search"),
       openMenu: () => setOpen("menu"),
     }),
-    [],
+    [demo],
   );
 
   useEffect(() => {
@@ -64,6 +70,7 @@ function Frame({ email, children }: { email: string; children: ReactNode }) {
             <Search size={20} />
           </BarButton>
         </div>
+        {demo && <DemoBar />}
         <main>{children}</main>
       </div>
 

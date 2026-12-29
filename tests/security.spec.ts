@@ -58,7 +58,7 @@ guestTest("signed-out requests get nothing", async ({ request }) => {
   const calls = [
     ["GET", "/api/projects"], ["POST", "/api/projects"], ["PATCH", "/api/projects/x"], ["DELETE", "/api/projects/x"],
     ["GET", "/api/projects/x/notes"], ["POST", "/api/projects/x/notes"], ["PATCH", "/api/items/notes/x"],
-    ["PUT", "/api/items/notes/x"], ["DELETE", "/api/items/notes/x"], ["GET", "/api/agenda?until=2026-12-29"], ["GET", "/api/backup"], ["POST", "/api/backup"],
+    ["PUT", "/api/items/notes/x"], ["DELETE", "/api/items/notes/x"], ["GET", "/api/agenda?until=2026-12-29"], ["GET", "/api/backup"], ["POST", "/api/backup"], ["POST", "/api/demo"],
   ];
   for (const [method, url] of calls) {
     const response = await request.fetch(url, { method, headers, data: method === "GET" ? undefined : {} });

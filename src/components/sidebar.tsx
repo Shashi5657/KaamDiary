@@ -171,9 +171,11 @@ function ProjectRow({ project, here }: { project: ProjectSummary; here: boolean 
 
 function Account({ email }: { email: string }) {
   const { reload } = useProjects();
+  const { demo } = useShell();
   const toast = useToast();
   const language = useVoiceLanguage();
   const file = useRef<HTMLInputElement>(null);
+  const name = demo ? "Demo" : email; // a guest's email is only made up
 
   async function download() {
     try {
@@ -215,9 +217,9 @@ function Account({ email }: { email: string }) {
         button={
           <>
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-shell-3 font-semibold text-white uppercase">
-              {email[0]}
+              {name[0]}
             </span>
-            <span className="min-w-0 flex-1 truncate">{email}</span>
+            <span className="min-w-0 flex-1 truncate">{name}</span>
             <ChevronsUpDown size={16} className="shrink-0 text-shell-soft" />
           </>
         }
@@ -245,7 +247,7 @@ function Account({ email }: { email: string }) {
         </MenuItem>
         <hr className="my-1.5 border-line" />
         <MenuItem icon={<LogOut />} onClick={signOut}>
-          Sign out
+          {demo ? "Leave the demo" : "Sign out"}
         </MenuItem>
       </Menu>
       <input

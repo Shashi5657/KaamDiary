@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { addProject, addTodo, guestTest, openAccount, openSection, panel, PASSWORD, test } from "./helpers";
+import { addProject, addTodo, guestTest, openAccount, openSection, ORIGIN, panel, PASSWORD, randomIp, test } from "./helpers";
 
 guestTest("sign up, sign out, sign in again and find the same data", async ({ page }) => {
   await page.goto("/");
@@ -72,6 +72,28 @@ test("signed out in another tab: the typed text stays and can be saved after sig
   await expect(other).toHaveURL("http://localhost:4701/");
   await panel(page, "Questions").getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Do not lose me" })).toBeVisible();
+});
+
+guestTest("a cookie from an old session never gets in the way of signing in", async ({ playwright }) => {
+  const headers = { origin: ORIGIN };
+  const email = `${randomIp()}@example.test`;
+  for (const [path, data] of [
+    ["sign-up/email", { email, password: PASSWORD, name: "Test" }],
+    ["sign-in/email", { email, password: PASSWORD }],
+    ["sign-in/anonymous", {}],
+  ] as const) {
+    const first = await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { "x-forwarded-for": randomIp() } });
+    await first.post("/api/auth/sign-in/anonymous", { headers, data: {} });
+    const old = await first.storageState();
+    await first.post("/api/auth/sign-out", { headers, data: {} }); // the session is gone, but "old" still has its cookie
+    await first.dispose();
+
+    const back = await playwright.request.newContext({ baseURL: ORIGIN, storageState: old, extraHTTPHeaders: { "x-forwarded-for": randomIp() } });
+    expect((await back.get("/api/projects")).status()).toBe(401);
+    expect((await back.post(`/api/auth/${path}`, { headers, data })).status()).toBe(200);
+    expect((await back.get("/api/projects")).status(), path).toBe(200);
+    await back.dispose();
+  }
 });
 
 test("the diary from before accounts can be moved into the account, once", async ({ page }) => {

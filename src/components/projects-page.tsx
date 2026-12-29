@@ -25,7 +25,7 @@ const SORTS = {
 /** The home page: every project, however many there are. */
 export function ProjectsPage() {
   const { projects, error, reload } = useProjects();
-  const { newProject } = useShell();
+  const { newProject, demo } = useShell();
 
   return (
     <div className="mx-auto max-w-5xl px-4 pt-6 pb-24 sm:px-8 lg:pt-10">
@@ -35,7 +35,7 @@ export function ProjectsPage() {
           <Plus size={18} /> New project
         </Button>
       </header>
-      <MoveNotes />
+      {!demo && <MoveNotes />}
       {projects ? projects.length ? <AllProjects projects={projects} /> : <FirstProject /> : error ? <LoadError error={error} onRetry={reload} /> : <Loading rows={6} />}
     </div>
   );

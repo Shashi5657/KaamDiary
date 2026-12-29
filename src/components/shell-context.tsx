@@ -2,7 +2,13 @@
 
 import { createContext, useContext } from "react";
 
-type Shell = { newProject: (title?: string) => void; search: () => void; openMenu: () => void };
+type Shell = {
+  /** A guest is trying the app. */
+  demo: boolean;
+  newProject: (title?: string) => void;
+  search: () => void;
+  openMenu: () => void;
+};
 
 export const ShellContext = createContext<Shell | null>(null);
 
