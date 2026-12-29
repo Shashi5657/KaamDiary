@@ -52,7 +52,7 @@ export function NotesSection({ projectId }: { projectId: string }) {
 function NoteCard({ note, onOpen }: { note: Note; onOpen: () => void }) {
   const name = note.title || note.body.trim().split("\n")[0].slice(0, 80);
   return (
-    <li className="relative rounded-box border border-line bg-sheet p-4 transition-colors hover:border-jamun/50">
+    <li className="card relative p-4 transition-colors hover:border-brand/50">
       {/* This button covers the whole card, so a click anywhere opens the note. */}
       <button
         type="button"

@@ -17,7 +17,7 @@ export function QuestionsSection({ projectId }: { projectId: string }) {
       <ErrorNote>{error}</ErrorNote>
       {items?.length === 0 && <p className="text-[15px] text-soft">No questions waiting.</p>}
       {!!items?.length && (
-        <ul className="divide-y divide-line rounded-box border border-line bg-sheet">
+        <ul className="card divide-y divide-line">
           {items.map((question) => (
             <QuestionRow
               key={question.id}
@@ -63,7 +63,11 @@ function QuestionRow({
     <li className="flex items-start py-1 pr-1 pl-3.5">
       <div className="min-w-0 flex-1 py-2 text-[15px] leading-6">
         <p className="whitespace-pre-wrap wrap-anywhere">{question.text}</p>
-        {question.askTo && <p className="text-sm text-soft wrap-anywhere">Ask {question.askTo}</p>}
+        {question.askTo && (
+          <p className="mt-1 inline-block rounded-md bg-coral-tint px-2 text-sm font-medium text-coral-ink wrap-anywhere">
+            Ask {question.askTo}
+          </p>
+        )}
       </div>
       <IconButton label="Edit question" className="mt-0.5" onClick={() => setEditing(true)}>
         <Pencil size={16} />

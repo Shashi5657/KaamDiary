@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Notes, to-dos and questions for each project, in one place.",
 };
 
-export const viewport: Viewport = { themeColor: "#3a1233" };
+export const viewport: Viewport = { themeColor: "#2f4df0" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

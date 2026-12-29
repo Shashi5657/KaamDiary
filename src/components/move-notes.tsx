@@ -39,12 +39,12 @@ export function MoveNotes() {
   }
 
   return (
-    <section aria-label="Move your notes" className="mx-3 mt-3 rounded-box bg-cover-2 p-3 text-sm leading-5">
+    <section aria-label="Move your notes" className="mx-3 mt-3 rounded-box bg-brand-tint p-3 text-sm leading-5">
       <p>
         {count} from before you had an account {diary.projects.length === 1 ? "is" : "are"} still only in this browser.
       </p>
       {error && (
-        <p role="alert" className="mt-2 text-danger-soft">
+        <p role="alert" className="mt-2 text-danger">
           {error}
         </p>
       )}
@@ -53,7 +53,7 @@ export function MoveNotes() {
           type="button"
           disabled={moving}
           onClick={move}
-          className="h-9 rounded-lg bg-cover-ink px-3 font-semibold text-cover transition-colors hover:bg-white focus-visible:outline-white disabled:opacity-60"
+          className="h-9 rounded-lg bg-brand px-3 font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-60"
         >
           {moving ? "Moving…" : "Move to account"}
         </button>
@@ -61,7 +61,7 @@ export function MoveNotes() {
           type="button"
           disabled={moving}
           onClick={() => setDiary(null)}
-          className="h-9 rounded-lg px-2 font-medium hover:bg-cover focus-visible:outline-white"
+          className="h-9 rounded-lg px-2 font-medium transition-colors hover:bg-sheet"
         >
           Not now
         </button>

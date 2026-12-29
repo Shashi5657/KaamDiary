@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, CircleQuestionMark, Pencil, StickyNote, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -16,9 +16,9 @@ import { useToast } from "./toast";
 import { Button, Dialog, ErrorNote, IconButton } from "./ui";
 
 const SECTIONS = [
-  ["notes", "Notes", NotesSection],
-  ["todos", "To-dos", TodosSection],
-  ["questions", "Questions", QuestionsSection],
+  ["notes", "Notes", NotesSection, StickyNote, "bg-sun text-ink"],
+  ["todos", "To-dos", TodosSection, Check, "bg-brand text-white"],
+  ["questions", "Questions", QuestionsSection, CircleQuestionMark, "bg-coral text-ink"],
 ] as const;
 
 export function ProjectView({ id }: { id: string }) {
@@ -36,7 +36,7 @@ export function ProjectView({ id }: { id: string }) {
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
         <h1 className="text-xl font-semibold">This project isn&apos;t here</h1>
         <p className="text-soft">It was deleted, or it belongs to another account.</p>
-        <Link href="/" className="font-semibold text-jamun underline underline-offset-2">
+        <Link href="/" className="font-semibold text-brand underline underline-offset-2">
           See all projects
         </Link>
       </div>
@@ -73,26 +73,34 @@ function OpenProject({ project }: { project: Project }) {
 
       {/* Below 1280px the sections are tabs. Above it all three sit side by side. */}
       <div className="mt-5 flex border-b border-line xl:hidden">
-        {SECTIONS.map(([key, name]) => (
+        {SECTIONS.map(([key, name, , Icon, color]) => (
           <button
             key={key}
             type="button"
             aria-pressed={tab === key}
             onClick={() => setTab(key)}
-            className={`-mb-px h-11 flex-1 border-b-2 text-[15px] font-semibold transition-colors sm:flex-none sm:px-5 ${
-              tab === key ? "border-jamun text-jamun" : "border-transparent text-soft hover:text-ink"
+            className={`-mb-px flex h-12 flex-1 items-center justify-center gap-2 border-b-2 text-[15px] font-semibold transition-colors sm:flex-none sm:px-5 ${
+              tab === key ? "border-brand text-ink" : "border-transparent text-soft hover:text-ink"
             }`}
           >
+            <span className={`flex size-5 items-center justify-center rounded-md ${color}`}>
+              <Icon size={13} strokeWidth={2.5} />
+            </span>
             {name}
           </button>
         ))}
       </div>
 
       <div className="mt-5 grid items-start gap-6 xl:mt-7 xl:grid-cols-3">
-        {SECTIONS.map(([key, name, Section]) => (
+        {SECTIONS.map(([key, name, Section, Icon, color]) => (
           // Hidden, not removed, so half-typed text is still there when you switch back.
           <section key={key} aria-label={name} className={`min-w-0 ${tab === key ? "" : "max-xl:hidden"}`}>
-            <h2 className="mb-3 text-lg font-semibold max-xl:sr-only">{name}</h2>
+            <h2 className="mb-3.5 flex items-center gap-2.5 text-lg font-semibold max-xl:sr-only">
+              <span className={`flex size-8 items-center justify-center rounded-[9px] ${color}`}>
+                <Icon size={18} strokeWidth={2.25} />
+              </span>
+              {name}
+            </h2>
             <Section projectId={project.id} />
           </section>
         ))}

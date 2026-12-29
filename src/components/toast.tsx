@@ -27,7 +27,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             {toast.undo && (
               <button
                 type="button"
-                className="font-semibold text-marigold underline-offset-2 hover:underline"
+                className="font-semibold text-sun underline-offset-2 hover:underline"
                 onClick={() => {
                   toast.undo?.();
                   setToast(null);

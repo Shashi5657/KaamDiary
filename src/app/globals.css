@@ -1,22 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-page: #f8f5f7;
+  --color-page: #f6f7fc;
   --color-sheet: #ffffff;
-  --color-ink: #24141f;
-  --color-soft: #6b5a66;
-  --color-line: #e6dde3;
-  --color-cover: #3a1233;
-  --color-cover-2: #562049;
-  --color-cover-ink: #f8ecf4;
-  --color-cover-soft: #d0b0c6;
-  --color-jamun: #84206a;
-  --color-jamun-dark: #6a1755;
-  --color-jamun-tint: #f8e9f3;
-  --color-marigold: #f6a821;
-  --color-danger: #c0281c;
-  --color-danger-tint: #fdecea;
-  --color-danger-soft: #ffc9c4;
+  --color-ink: #11173a;
+  --color-soft: #575e80;
+  --color-line: #e1e5f3;
+  --color-brand: #2f4df0;
+  --color-brand-dark: #2039c9;
+  --color-brand-tint: #e9edff;
+  --color-sun: #ffbf2f;
+  --color-coral: #ff6a4d;
+  --color-coral-tint: #ffede8;
+  --color-coral-ink: #a3341b;
+  --color-danger: #c4202f;
+  --color-danger-tint: #fdebec;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   --radius-box: 10px;
 }
@@ -31,11 +29,11 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--color-jamun);
+    outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
   dialog::backdrop {
-    background: rgb(36 12 31 / 0.45);
+    background: rgb(17 23 58 / 0.45);
   }
   textarea {
     field-sizing: content;
@@ -43,12 +41,17 @@
   }
 }
 
+@utility card {
+  @apply rounded-box border border-line bg-sheet;
+  box-shadow: 0 1px 2px rgb(17 23 58 / 0.04), 0 4px 12px rgb(17 23 58 / 0.04);
+}
+
 @utility field {
-  @apply w-full rounded-box border border-line bg-sheet px-3 py-2 text-[15px] leading-6 placeholder:text-soft/80;
+  @apply w-full rounded-box border border-line bg-sheet px-3 py-2 text-[15px] leading-6 placeholder:text-soft;
   &:focus {
     outline: none;
-    border-color: var(--color-jamun);
-    box-shadow: 0 0 0 3px var(--color-jamun-tint);
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px var(--color-brand-tint);
   }
 }
 
@@ -68,8 +71,8 @@
   & ol { list-style: decimal; padding-left: 1.6em; }
   & li + li { margin-top: 0.25em; }
   & li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.4em; }
-  & input[type="checkbox"] { margin-right: 0.5em; accent-color: var(--color-jamun); }
-  & a { color: var(--color-jamun); text-decoration: underline; text-underline-offset: 2px; }
+  & input[type="checkbox"] { margin-right: 0.5em; accent-color: var(--color-brand); }
+  & a { color: var(--color-brand); text-decoration: underline; text-underline-offset: 2px; }
   & blockquote { border-left: 3px solid var(--color-line); padding-left: 0.9em; color: var(--color-soft); }
   & code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: var(--color-page); border-radius: 4px; padding: 0.15em 0.35em; }
   & pre { background: var(--color-page); border-radius: var(--radius-box); padding: 0.8em 1em; overflow-x: auto; }

@@ -31,7 +31,7 @@ export function TodosSection({ projectId }: { projectId: string }) {
               {name}
               <span className="font-normal">{open.length ? `${open.length} left` : "All done"}</span>
             </h3>
-            <ul className="divide-y divide-line rounded-box border border-line bg-sheet">
+            <ul className="card divide-y divide-line">
               {[...open, ...todos.filter((t) => t.done)].map((todo) => (
                 <TodoRow
                   key={todo.id}
@@ -90,7 +90,7 @@ function TodoRow({
       >
         <span
           className={`flex size-5 items-center justify-center rounded-full border-2 transition-colors ${
-            todo.done ? "border-marigold bg-marigold text-cover" : "border-soft/60 group-hover:border-jamun group-hover:bg-jamun-tint"
+            todo.done ? "border-brand bg-brand text-white" : "border-soft/60 group-hover:border-brand group-hover:bg-brand-tint"
           }`}
         >
           {todo.done && <Check size={13} strokeWidth={3.5} />}

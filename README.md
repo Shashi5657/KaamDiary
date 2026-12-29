@@ -80,18 +80,19 @@ Uses the browser's own speech recognition.
 
 ## Logo and colors
 
-The K in the logo is a diary spine, a tick turned on its side, and the dot you click when a
-to-do is done. Ready-made files are in `brand/`. The app draws it with `src/components/logo.tsx`.
+The logo is a diary cover shaped like a D, with a K cut out of it. Its three colors are the three
+sections. Ready-made files are in `brand/`. The app draws it with `src/components/logo.tsx`.
 
 | Color | Code | Used for |
 | --- | --- | --- |
-| Jamun | `#84206a` | Buttons, links, app icon |
-| Marigold | `#f6a821` | The done dot, highlights on dark |
-| Deep jamun | `#3a1233` | Sidebar, sign-in page |
-| Ink | `#24141f` | Text |
-| Page | `#f8f5f7` | Background |
+| Cobalt | `#2f4df0` | Buttons, links, to-dos |
+| Coral | `#ff6a4d` | Questions |
+| Sun | `#ffbf2f` | Notes |
+| Ink | `#11173a` | Text |
+| Page | `#f6f7fc` | Background |
 
-All colors are set at the top of `src/app/globals.css`. Marigold is too light for text on white.
+All colors are set at the top of `src/app/globals.css`. Coral and sun are too light for text on
+white, so they are only used as filled shapes with dark icons.
 
 ## Changing the tables
 

@@ -54,7 +54,7 @@ test("to-dos: both kinds, done, undone, edit, delete, undo, reload", async ({ pa
   await fix.click();
   await expect(fix).toHaveAttribute("aria-checked", "true");
   await expect(words).toHaveCSS("text-decoration-line", "line-through");
-  await expect(dot).toHaveCSS("background-color", "rgb(246, 168, 33)");
+  await expect(dot).toHaveCSS("background-color", "rgb(47, 77, 240)");
 
   await page.reload();
   await openSection(page, "To-dos");

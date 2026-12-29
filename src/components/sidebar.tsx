@@ -22,16 +22,16 @@ export function Sidebar({ email }: { email: string }) {
   const [adding, setAdding] = useState(false);
 
   return (
-    <nav aria-label="Projects" className="flex h-full min-h-dvh flex-col bg-cover text-cover-ink lg:min-h-0">
-      <Link href="/" className="mx-5 mt-5 mb-4 self-start text-white focus-visible:outline-white">
-        <Logo />
+    <nav aria-label="Projects" className="flex h-full min-h-dvh flex-col border-line bg-sheet lg:min-h-0 lg:border-r">
+      <Link href="/" className="mx-5 mt-6 mb-5 self-start rounded-sm">
+        <Logo size={27} />
       </Link>
 
       <div className="px-3">
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="flex h-11 w-full items-center gap-2 rounded-box bg-cover-ink px-3 text-[15px] font-semibold text-cover transition-colors hover:bg-white focus-visible:outline-white"
+          className="flex h-11 w-full items-center gap-2 rounded-box bg-brand px-3 text-[15px] font-semibold text-white transition-colors hover:bg-brand-dark"
         >
           <Plus size={18} /> New project
         </button>
@@ -41,12 +41,12 @@ export function Sidebar({ email }: { email: string }) {
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
         {error && (
-          <p role="alert" className="px-3 text-sm text-danger-soft">
+          <p role="alert" className="px-3 text-sm text-danger">
             Your projects could not be loaded. {error}
           </p>
         )}
         {projects?.length === 0 && (
-          <p className="px-3 text-[15px] leading-6 text-cover-soft">
+          <p className="px-3 text-[15px] leading-6 text-soft">
             No projects yet. Add your first one to start.
           </p>
         )}
@@ -58,8 +58,8 @@ export function Sidebar({ email }: { email: string }) {
                 <Link
                   href={`/p/${project.id}`}
                   aria-current={here ? "page" : undefined}
-                  className={`block rounded-lg px-3 py-2.5 leading-5 wrap-anywhere transition-colors focus-visible:outline-white lg:py-2 lg:text-[15px] ${
-                    here ? "bg-cover-2 font-semibold text-white" : "hover:bg-cover-2/60"
+                  className={`block rounded-lg px-3 py-2.5 leading-5 wrap-anywhere transition-colors lg:py-2 lg:text-[15px] ${
+                    here ? "bg-brand-tint font-semibold text-brand-dark" : "hover:bg-page"
                   }`}
                 >
                   {project.title}
@@ -114,16 +114,16 @@ function Settings({ email }: { email: string }) {
   }
 
   const row =
-    "flex h-9 items-center gap-2 rounded-lg px-3 text-sm text-cover-ink transition-colors hover:bg-cover-2/60 focus-visible:outline-white";
+    "flex h-9 items-center gap-2 rounded-lg px-3 text-sm transition-colors hover:bg-page";
 
   return (
-    <div className="flex flex-col border-t border-cover-2 px-3 py-3">
+    <div className="flex flex-col border-t border-line px-3 py-3">
       <label className="flex h-9 items-center justify-between gap-2 px-3 text-sm">
         Voice
         <select
           value={language}
           onChange={(e) => setVoiceLanguage(e.target.value)}
-          className="min-w-0 rounded-md bg-cover-2 px-2 py-1 text-white focus-visible:outline-white"
+          className="min-w-0 rounded-md bg-brand-tint px-2 py-1"
         >
           {VOICE_LANGUAGES.map(([code, name]) => (
             <option key={code} value={code}>
@@ -153,7 +153,7 @@ function Settings({ email }: { email: string }) {
       <button type="button" className={row} onClick={signOut}>
         <LogOut size={16} /> Sign out
       </button>
-      <p title={email} className="truncate px-3 pt-2 text-xs leading-5 text-cover-soft">
+      <p title={email} className="truncate px-3 pt-2 text-xs leading-5 text-soft">
         {email}
       </p>
     </div>
