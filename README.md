@@ -1,15 +1,81 @@
-# KaamDiary
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-white.png">
+  <img src="brand/logo.png" alt="KaamDiary" width="260">
+</picture>
 
-One place for project work: notes, to-dos and questions. ("Kaam" means work.)
+Notes, to-dos and client questions for every project, in one place. ("Kaam" means work.)
 
-Each project has three tabs:
+![The Today page, with late and due to-dos from several projects](docs/screenshots/today.png)
 
-- **Notes:** simple text or markdown
-- **To-dos:** short term or long term, with an optional due date. Click the dot to mark one as done
-- **Questions:** things to ask a senior, a client or anyone else
+## Why I built it
 
-You can type or speak in every add and edit box. Everyone signs in with an email and password,
-and sees only their own data.
+When I start a new client project, I have a lot to keep track of:
+
+- **notes** from calls and meetings
+- **questions** for the client, to get the requirements and the design clear
+- **to-dos** I want to finish that day
+- **low priority fixes** that can wait, but must not be forgotten
+
+I kept these in different apps: notes in one, to-dos in another, and questions wherever I happened
+to be. With more than one project, it was hard to find things again.
+
+So I built one place for all of it, arranged by project.
+
+## What it does
+
+| The problem | In KaamDiary |
+| --- | --- |
+| Notes, questions and to-dos are in different apps | Each project has a tab for each of them |
+| Before a client call, I have to look for my open questions | Questions show who to ask, and can be filtered by person |
+| Small fixes hide the work for today | To-dos are short term or long term, and one kind shows at a time |
+| With several projects, I don't know what to do first | **Today** collects what is late or due from all of them |
+| Typing during a call is slow | Every add and edit box also takes voice |
+
+### Questions, by the person to ask
+
+![Questions in a project, with filters for client, designer and senior developer](docs/screenshots/questions.png)
+
+### To-dos with due dates
+
+![Short term to-dos in a project, some with due dates](docs/screenshots/todos.png)
+
+### Notes in simple text or markdown
+
+![Four notes in a project, one with a list and one with a table](docs/screenshots/notes.png)
+
+### All projects
+
+Pin the ones in use, archive the finished ones, and press Ctrl+K to open any of them.
+
+![The list of projects with the number of to-dos, questions and notes in each](docs/screenshots/projects.png)
+
+### On a phone
+
+<img src="docs/screenshots/phone-today.png" alt="Today on a phone" width="260"> <img src="docs/screenshots/phone-questions.png" alt="Questions on a phone" width="260">
+
+The projects and people in these pictures are made up.
+
+## Built with
+
+Next.js, React, TypeScript, Tailwind CSS, PostgreSQL, Drizzle ORM, Better Auth, Zod and Playwright.
+
+## Decisions worth explaining
+
+- **A due date is a day, not a moment.** It is stored as a plain date, and the browser decides what
+  "today" is. So the 29th stays the 29th in every time zone.
+- **The database also keeps users apart.** Every query filters by the user's id, and the link from an
+  item to its project includes the user's id. PostgreSQL itself refuses an item in someone else's project.
+- **One query for the project list.** All the counts come back together, not with one query per project.
+- **A ticked to-do stays in its place, crossed out.** Nothing jumps, and a wrong click is easy to undo.
+  It moves to "Completed" the next time the list is opened.
+- **The screens don't know where the data is.** They use one interface, `DiaryStore`. The first version
+  kept everything in the browser, and moving to an API meant writing a new version of that interface.
+
+## What is missing
+
+- There is no online version to try yet. It runs on your own computer.
+- There is no "forgot password", because that needs an email service.
+- Voice typing doesn't work in Firefox, which has no speech recognition.
 
 ## Set it up once
 
@@ -32,11 +98,16 @@ Open http://localhost:4700. While changing the code, use `npm run dev` instead.
 
 After getting new code, run `npm install`, `npm run db:migrate` and `npm run build` again.
 
-## Notes from before accounts
+## Tests
 
-The first version kept everything in the browser. Sign in with that same browser and the same
-address, and KaamDiary offers to move those projects into your account. The old copy in the
-browser is not deleted.
+Create a second, empty database and set `TEST_DATABASE_URL` in `.env`. Then:
+
+```
+npm test
+```
+
+They run in a hidden Microsoft Edge window at desktop and phone size, on port 4701, with their own
+build folder and database. Your own data is not touched. Voice is tested with a pretend speech engine.
 
 ## How the code is arranged
 
@@ -57,6 +128,10 @@ src/server/db/schema.ts     the tables
 drizzle/                    database migrations
 ```
 
+## Changing the tables
+
+Edit `src/server/db/schema.ts`, then run `npm run db:generate` and `npm run db:migrate`.
+
 ## How the data is protected
 
 - Every route goes through `withUser()`, and every query filters by the user's id. Another
@@ -68,8 +143,6 @@ drizzle/                    database migrations
 - Changes are accepted only from the app's own address.
 - Markdown is turned into React elements, never into raw HTML, so a note can't run a script.
 
-There is no "forgot password" yet, because that needs an email service.
-
 ## Voice typing
 
 Uses the browser's own speech recognition.
@@ -78,17 +151,6 @@ Uses the browser's own speech recognition.
 - It needs a microphone, internet, and `localhost` or https.
 - The browser may send the sound to its own online speech service (Google for Chrome, Microsoft for Edge).
   Don't speak passwords or client secrets.
-
-## Made for a lot of projects and to-dos
-
-- **Sidebar:** pinned projects and the 8 used last. The rest are on the "All projects" page.
-- **Ctrl+K** (or Cmd+K) finds any project by name or description, and can create a new one.
-- **Archive** a finished project to take it out of the way without losing anything.
-- **Today** collects what is late, due today or due in the next 7 days, from all active projects.
-  It also lists short term to-dos without a date, so you can choose what to do next.
-- **To-dos** show one term at a time. Finished ones move to a closed "Completed" group the next
-  time you open the list. Search appears once there are more than 6, and long lists load 50 at a time.
-- **Questions** can be filtered by the person to ask.
 
 ## Logo and colors
 
@@ -107,18 +169,3 @@ one of 8 colors, and its page uses that color for buttons, tabs and ticks.
 
 The app colors are at the top of `src/app/globals.css`, and the project colors in `src/lib/colors.ts`.
 All of them have enough contrast for the text on them.
-
-## Changing the tables
-
-Edit `src/server/db/schema.ts`, then run `npm run db:generate` and `npm run db:migrate`.
-
-## Tests
-
-Create a second, empty database and set `TEST_DATABASE_URL` in `.env`. Then:
-
-```
-npm test
-```
-
-They run in a hidden Microsoft Edge window at desktop and phone size, on port 4701, with their own
-build folder and database. Your own data is not touched. Voice is tested with a pretend speech engine.
