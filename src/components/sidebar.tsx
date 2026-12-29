@@ -9,6 +9,7 @@ import { store } from "@/lib/storage";
 import { parseBackup } from "@/lib/storage/backup";
 import { errorText } from "@/lib/use-list";
 import { setVoiceLanguage, useVoiceLanguage, VOICE_LANGUAGES } from "@/lib/voice-language";
+import { Logo } from "./logo";
 import { MoveNotes } from "./move-notes";
 import { ProjectDialog } from "./project-dialog";
 import { useProjects } from "./projects-context";
@@ -22,8 +23,8 @@ export function Sidebar({ email }: { email: string }) {
 
   return (
     <nav aria-label="Projects" className="flex h-full min-h-dvh flex-col bg-cover text-cover-ink lg:min-h-0">
-      <Link href="/" className="px-5 pt-5 pb-4 text-xl font-bold tracking-tight focus-visible:outline-white">
-        KaamDiary
+      <Link href="/" className="mx-5 mt-5 mb-4 self-start text-white focus-visible:outline-white">
+        <Logo />
       </Link>
 
       <div className="px-3">
@@ -40,7 +41,7 @@ export function Sidebar({ email }: { email: string }) {
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
         {error && (
-          <p role="alert" className="px-3 text-sm text-[#ffc9c4]">
+          <p role="alert" className="px-3 text-sm text-danger-soft">
             Your projects could not be loaded. {error}
           </p>
         )}

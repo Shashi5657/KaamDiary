@@ -1,20 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-page: #f3f6f5;
+  --color-page: #f8f5f7;
   --color-sheet: #ffffff;
-  --color-ink: #16211e;
-  --color-soft: #586963;
-  --color-line: #dce4e1;
-  --color-cover: #12382f;
-  --color-cover-2: #1d4c41;
-  --color-cover-ink: #e8f1ee;
-  --color-cover-soft: #a9c4bb;
-  --color-leaf: #0d6b55;
-  --color-leaf-dark: #0a5543;
-  --color-leaf-tint: #e5f1ed;
-  --color-danger: #b3261e;
-  --color-danger-tint: #fcecea;
+  --color-ink: #24141f;
+  --color-soft: #6b5a66;
+  --color-line: #e6dde3;
+  --color-cover: #3a1233;
+  --color-cover-2: #562049;
+  --color-cover-ink: #f8ecf4;
+  --color-cover-soft: #d0b0c6;
+  --color-jamun: #84206a;
+  --color-jamun-dark: #6a1755;
+  --color-jamun-tint: #f8e9f3;
+  --color-marigold: #f6a821;
+  --color-danger: #c0281c;
+  --color-danger-tint: #fdecea;
+  --color-danger-soft: #ffc9c4;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   --radius-box: 10px;
 }
@@ -29,11 +31,11 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--color-leaf);
+    outline: 2px solid var(--color-jamun);
     outline-offset: 2px;
   }
   dialog::backdrop {
-    background: rgb(10 30 25 / 0.45);
+    background: rgb(36 12 31 / 0.45);
   }
   textarea {
     field-sizing: content;
@@ -45,8 +47,8 @@
   @apply w-full rounded-box border border-line bg-sheet px-3 py-2 text-[15px] leading-6 placeholder:text-soft/80;
   &:focus {
     outline: none;
-    border-color: var(--color-leaf);
-    box-shadow: 0 0 0 3px var(--color-leaf-tint);
+    border-color: var(--color-jamun);
+    box-shadow: 0 0 0 3px var(--color-jamun-tint);
   }
 }
 
@@ -66,8 +68,8 @@
   & ol { list-style: decimal; padding-left: 1.6em; }
   & li + li { margin-top: 0.25em; }
   & li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.4em; }
-  & input[type="checkbox"] { margin-right: 0.5em; accent-color: var(--color-leaf); }
-  & a { color: var(--color-leaf); text-decoration: underline; text-underline-offset: 2px; }
+  & input[type="checkbox"] { margin-right: 0.5em; accent-color: var(--color-jamun); }
+  & a { color: var(--color-jamun); text-decoration: underline; text-underline-offset: 2px; }
   & blockquote { border-left: 3px solid var(--color-line); padding-left: 0.9em; color: var(--color-soft); }
   & code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: var(--color-page); border-radius: 4px; padding: 0.15em 0.35em; }
   & pre { background: var(--color-page); border-radius: var(--radius-box); padding: 0.8em 1em; overflow-x: auto; }

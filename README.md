@@ -78,6 +78,21 @@ Uses the browser's own speech recognition.
 - The browser may send the sound to its own online speech service (Google for Chrome, Microsoft for Edge).
   Don't speak passwords or client secrets.
 
+## Logo and colors
+
+The K in the logo is a diary spine, a tick turned on its side, and the dot you click when a
+to-do is done. Ready-made files are in `brand/`. The app draws it with `src/components/logo.tsx`.
+
+| Color | Code | Used for |
+| --- | --- | --- |
+| Jamun | `#84206a` | Buttons, links, app icon |
+| Marigold | `#f6a821` | The done dot, highlights on dark |
+| Deep jamun | `#3a1233` | Sidebar, sign-in page |
+| Ink | `#24141f` | Text |
+| Page | `#f8f5f7` | Background |
+
+All colors are set at the top of `src/app/globals.css`. Marigold is too light for text on white.
+
 ## Changing the tables
 
 Edit `src/server/db/schema.ts`, then run `npm run db:generate` and `npm run db:migrate`.

@@ -117,7 +117,7 @@ export function VoiceField({
           aria-pressed={voice.listening}
           onClick={voice.toggle}
           className={`order-1 ml-auto inline-flex size-10 shrink-0 items-center justify-center rounded-box transition-colors ${
-            voice.listening ? "bg-danger text-white" : "bg-leaf-tint text-leaf hover:bg-line"
+            voice.listening ? "bg-danger text-white" : "bg-jamun-tint text-jamun hover:bg-line"
           }`}
         >
           {voice.listening ? <Square size={15} fill="currentColor" /> : <Mic size={18} />}

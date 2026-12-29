@@ -44,7 +44,7 @@ export function MoveNotes() {
         {count} from before you had an account {diary.projects.length === 1 ? "is" : "are"} still only in this browser.
       </p>
       {error && (
-        <p role="alert" className="mt-2 text-[#ffc9c4]">
+        <p role="alert" className="mt-2 text-danger-soft">
           {error}
         </p>
       )}

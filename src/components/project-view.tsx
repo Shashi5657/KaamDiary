@@ -36,7 +36,7 @@ export function ProjectView({ id }: { id: string }) {
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
         <h1 className="text-xl font-semibold">This project isn&apos;t here</h1>
         <p className="text-soft">It was deleted, or it belongs to another account.</p>
-        <Link href="/" className="font-semibold text-leaf underline underline-offset-2">
+        <Link href="/" className="font-semibold text-jamun underline underline-offset-2">
           See all projects
         </Link>
       </div>
@@ -80,7 +80,7 @@ function OpenProject({ project }: { project: Project }) {
             aria-pressed={tab === key}
             onClick={() => setTab(key)}
             className={`-mb-px h-11 flex-1 border-b-2 text-[15px] font-semibold transition-colors sm:flex-none sm:px-5 ${
-              tab === key ? "border-leaf text-leaf" : "border-transparent text-soft hover:text-ink"
+              tab === key ? "border-jamun text-jamun" : "border-transparent text-soft hover:text-ink"
             }`}
           >
             {name}

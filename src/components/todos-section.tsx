@@ -90,7 +90,7 @@ function TodoRow({
       >
         <span
           className={`flex size-5 items-center justify-center rounded-full border-2 transition-colors ${
-            todo.done ? "border-leaf bg-leaf text-white" : "border-soft/60 group-hover:border-leaf group-hover:bg-leaf-tint"
+            todo.done ? "border-marigold bg-marigold text-cover" : "border-soft/60 group-hover:border-jamun group-hover:bg-jamun-tint"
           }`}
         >
           {todo.done && <Check size={13} strokeWidth={3.5} />}

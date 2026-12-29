@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 
 const VARIANTS = {
-  primary: "bg-leaf text-white hover:bg-leaf-dark",
+  primary: "bg-jamun text-white hover:bg-jamun-dark",
   plain: "border border-line bg-sheet text-ink hover:bg-page",
   danger: "bg-danger text-white hover:brightness-90",
 };
@@ -55,7 +55,7 @@ export function Choice<Value extends string>({
       {options.map(([option, text]) => (
         <label
           key={option}
-          className="cursor-pointer rounded-[7px] px-3 py-1 text-sm font-medium text-soft transition-colors has-checked:bg-sheet has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-leaf"
+          className="cursor-pointer rounded-[7px] px-3 py-1 text-sm font-medium text-soft transition-colors has-checked:bg-sheet has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-jamun"
         >
           <input
             type="radio"
