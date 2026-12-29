@@ -1,9 +1,9 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, getTableColumns, max, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import type { z } from "zod";
-import type { Backup, projectInput, SectionName, sectionInputs, sectionItems } from "@/lib/schemas";
+import type { Backup, projectChanges, projectInput, SectionName, sectionInputs, sectionItems } from "@/lib/schemas";
 import { db } from "./db";
 import { note, project, question, todo } from "./db/schema";
 
@@ -54,8 +54,33 @@ async function needsProject<T>(work: Promise<T>) {
 
 /* ---------- Projects ---------- */
 
+/** All projects with what is waiting inside each, the most recently used first. One query, however many there are. */
 export async function listProjects(userId: string) {
-  const rows = await db.select().from(project).where(eq(project.userId, userId)).orderBy(desc(project.createdAt), project.id);
+  const tally = (table: typeof note | typeof todo | typeof question, name: string) =>
+    db
+      .select({
+        projectId: table.projectId,
+        amount: (table === todo ? sql<number>`count(*) filter (where not ${todo.done})` : count()).mapWith(Number).as(`${name}_amount`),
+        last: max(table.updatedAt).as(`${name}_last`),
+      })
+      .from(table)
+      .where(eq(table.userId, userId))
+      .groupBy(table.projectId)
+      .as(name);
+  const notes = tally(note, "notes");
+  const todos = tally(todo, "todos");
+  const questions = tally(question, "questions");
+  const amount = (of: typeof notes) => sql<number>`coalesce(${of.amount}, 0)`.mapWith(Number);
+  const activeAt = sql<number>`greatest(${project.createdAt}, ${notes.last}, ${todos.last}, ${questions.last})`.mapWith(project.updatedAt);
+
+  const rows = await db
+    .select({ ...getTableColumns(project), notes: amount(notes), openTodos: amount(todos), questions: amount(questions), activeAt })
+    .from(project)
+    .leftJoin(notes, eq(notes.projectId, project.id))
+    .leftJoin(todos, eq(todos.projectId, project.id))
+    .leftJoin(questions, eq(questions.projectId, project.id))
+    .where(eq(project.userId, userId))
+    .orderBy(desc(activeAt), project.id);
   return rows.map(hideOwner);
 }
 
@@ -63,7 +88,7 @@ export async function createProject(userId: string, input: z.infer<typeof projec
   return found(await db.insert(project).values({ ...input, ...stamp(), userId }).returning(), GONE);
 }
 
-export async function updateProject(userId: string, id: string, changes: Partial<z.infer<typeof projectInput>>) {
+export async function updateProject(userId: string, id: string, changes: z.infer<typeof projectChanges>) {
   const rows = await db
     .update(project)
     .set({ ...changes, updatedAt: Date.now() })

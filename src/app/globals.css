@@ -1,18 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-page: #f6f7fc;
+  --color-page: #f8f7fa;
   --color-sheet: #ffffff;
-  --color-ink: #11173a;
-  --color-soft: #575e80;
-  --color-line: #e1e5f3;
-  --color-brand: #2f4df0;
-  --color-brand-dark: #2039c9;
-  --color-brand-tint: #e9edff;
-  --color-sun: #ffbf2f;
-  --color-coral: #ff6a4d;
-  --color-coral-tint: #ffede8;
-  --color-coral-ink: #a3341b;
+  --color-ink: #1c1723;
+  --color-soft: #645c70;
+  --color-line: #e5e1ea;
+  /* The dark frame around the work */
+  --color-shell: #17131d;
+  --color-shell-2: #241e2d;
+  --color-shell-3: #342c40;
+  --color-shell-ink: #dcd6e4;
+  --color-shell-soft: #a49bb1;
+  /* Inside a project, these three change to the project's own color (see lib/colors.ts) */
+  --color-brand: #cf3f17;
+  --color-brand-dark: #a93110;
+  --color-brand-tint: #fdebe4;
+  --color-ember: #ff5c35;
+  --color-sun: #ffc23d;
   --color-danger: #c4202f;
   --color-danger-tint: #fdebec;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
@@ -33,7 +38,7 @@
     outline-offset: 2px;
   }
   dialog::backdrop {
-    background: rgb(17 23 58 / 0.45);
+    background: rgb(28 20 38 / 0.45);
   }
   textarea {
     field-sizing: content;
@@ -41,9 +46,29 @@
   }
 }
 
+/* Edit and delete on a list row. Shown on hover where there is a mouse, always where there isn't. */
+@utility row-tools {
+  @apply flex shrink-0 py-0.5;
+  @media (hover: hover) {
+    opacity: 0;
+    transition: opacity 0.12s;
+    .group:hover > &,
+    &:focus-within {
+      opacity: 1;
+    }
+  }
+}
+
+@utility late {
+  animation: late 0.2s 0.25s both;
+}
+@keyframes late {
+  from { opacity: 0; }
+}
+
 @utility card {
   @apply rounded-box border border-line bg-sheet;
-  box-shadow: 0 1px 2px rgb(17 23 58 / 0.04), 0 4px 12px rgb(17 23 58 / 0.04);
+  box-shadow: 0 1px 2px rgb(28 20 38 / 0.04), 0 4px 12px rgb(28 20 38 / 0.04);
 }
 
 @utility field {

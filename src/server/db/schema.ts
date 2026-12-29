@@ -1,6 +1,7 @@
 import {
   bigint, boolean, customType, foreignKey, index, integer, pgEnum, pgTable, primaryKey, text, timestamp,
 } from "drizzle-orm/pg-core";
+import type { ProjectColor } from "../../lib/colors";
 
 /* ---------- Sign-in tables. Better Auth decides these columns. ---------- */
 
@@ -99,7 +100,14 @@ const saved = () => ({
 
 export const project = pgTable(
   "project",
-  { ...saved(), title: text("title").notNull(), description: text("description").notNull() },
+  {
+    ...saved(),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    color: text("color").$type<ProjectColor>(), // empty for projects made before colors existed
+    pinned: boolean("pinned").notNull().default(false),
+    archived: boolean("archived").notNull().default(false),
+  },
   (t) => [primaryKey({ columns: [t.userId, t.id] })],
 );
 

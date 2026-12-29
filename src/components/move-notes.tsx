@@ -39,16 +39,16 @@ export function MoveNotes() {
   }
 
   return (
-    <section aria-label="Move your notes" className="mx-3 mt-3 rounded-box bg-brand-tint p-3 text-sm leading-5">
-      <p>
+    <section aria-label="Move your notes" className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-brand-tint px-4 py-3.5 text-[15px] leading-6">
+      <p className="min-w-60 flex-1">
         {count} from before you had an account {diary.projects.length === 1 ? "is" : "are"} still only in this browser.
       </p>
       {error && (
-        <p role="alert" className="mt-2 text-danger">
+        <p role="alert" className="w-full text-sm text-danger">
           {error}
         </p>
       )}
-      <div className="mt-2.5 flex flex-wrap gap-1">
+      <div className="-ml-0.5 flex flex-wrap gap-1">
         <button
           type="button"
           disabled={moving}

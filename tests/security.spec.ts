@@ -108,3 +108,20 @@ test("restoring an older backup keeps newer edits", async ({ context }) => {
   expect(now.todos[0].text).toBe("Newer");
   expect(now.notes).toHaveLength(1);
 });
+
+test("changing one thing about a project leaves the rest, and old backups still work", async ({ context }) => {
+  const mine = context.request;
+  const { project } = await fill(mine);
+  const url = `/api/projects/${project.id}`;
+  await mine.patch(url, { headers, data: { pinned: true, archived: true, color: "teal" } });
+  const answer = await (await mine.patch(url, { headers, data: { title: "Renamed" } })).json();
+  expect(answer).toMatchObject({ title: "Renamed", pinned: true, archived: true, color: "teal" });
+  expect((await mine.patch(url, { headers, data: { color: "red; background: url(x)" } })).status()).toBe(400);
+
+  // A backup from before projects had a color, a pin and an archive
+  const old = { app: "kaamdiary", version: 1, exportedAt: "", notes: [], todos: [], questions: [], projects: [{ id: "old", title: "Old", description: "", createdAt: 1, updatedAt: 1 }] };
+  expect((await mine.post("/api/backup", { headers, data: old })).status()).toBe(200);
+  const list = await (await mine.get("/api/projects")).json();
+  expect(list.find((p: { id: string }) => p.id === "old")).toMatchObject({ color: null, pinned: false, archived: false, openTodos: 0 });
+  expect(list.find((p: { id: string }) => p.id === project.id)).toMatchObject({ notes: 1, openTodos: 1, questions: 1 });
+});

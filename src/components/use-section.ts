@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import type { Collection } from "@/lib/storage";
 import { errorText, useList } from "@/lib/use-list";
+import { useProjects } from "./projects-context";
 import { useToast } from "./toast";
 
 /** List, add, edit and delete for one section of a project. */
@@ -12,6 +13,7 @@ export function useSection<Item extends { id: string }, Input>(
   itemName: string,
 ) {
   const toast = useToast();
+  const { reload: reloadCounts } = useProjects(); // the numbers in the sidebar and on the tabs
   const { items, error, reload, change } = useList(useCallback(() => collection.list(projectId), [collection, projectId]));
 
   /**
@@ -23,6 +25,7 @@ export function useSection<Item extends { id: string }, Input>(
       const result = await work();
       if (items) change((now) => show(now, result));
       else await reload();
+      void reloadCounts();
       return true;
     } catch (e) {
       toast({ text: `Not saved. ${errorText(e)}` });
@@ -33,6 +36,7 @@ export function useSection<Item extends { id: string }, Input>(
   return {
     items,
     error,
+    reload,
     add: (input: Input) =>
       save(
         () => collection.create(projectId, input),
@@ -44,7 +48,7 @@ export function useSection<Item extends { id: string }, Input>(
         (now, item) => now.map((old) => (old.id === id ? item : old)),
       ),
     async remove(item: Item) {
-      const undo = () => void collection.restore(item).then(reload, (e) => toast({ text: errorText(e) }));
+      const undo = () => void collection.restore(item).then(() => Promise.all([reload(), reloadCounts()]), (e) => toast({ text: errorText(e) }));
       const removed = await save(
         () => collection.remove(item.id),
         (now) => now.filter((old) => old.id !== item.id),

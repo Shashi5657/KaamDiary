@@ -46,16 +46,17 @@ export function Choice<Value extends string>({
   label: string;
   name: string;
   value: Value;
-  options: readonly (readonly [Value, string])[];
+  /** The value, its name, and how many there are, if that helps to choose. */
+  options: readonly (readonly [value: Value, name: string, amount?: number])[];
   onChange: (value: Value) => void;
 }) {
   return (
-    <fieldset className="inline-flex rounded-box bg-line/70 p-1">
+    <fieldset className="inline-flex rounded-box bg-line/70 p-1 whitespace-nowrap">
       <legend className="sr-only">{label}</legend>
-      {options.map(([option, text]) => (
+      {options.map(([option, text, amount]) => (
         <label
           key={option}
-          className="cursor-pointer rounded-[7px] px-3 py-1 text-sm font-medium text-soft transition-colors has-checked:bg-sheet has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand"
+          className="cursor-pointer rounded-[7px] px-3 py-1.5 text-sm leading-5 font-medium text-soft transition-colors has-checked:bg-sheet has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand"
         >
           <input
             type="radio"
@@ -65,6 +66,7 @@ export function Choice<Value extends string>({
             onChange={() => onChange(option)}
           />
           {text}
+          {!!amount && <span className="ml-1.5 font-normal tabular-nums">{amount}</span>}
         </label>
       ))}
     </fieldset>

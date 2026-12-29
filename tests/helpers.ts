@@ -27,16 +27,34 @@ export const test = guestTest.extend<{ email: string }>({
   email: [async ({ context }, use) => use(await signUp(context)), { auto: true }],
 });
 
-/** On narrow screens the sections are tabs, so open the right one first. */
+/** Opens one of the three tabs of a project. */
 export async function openSection(page: Page, name: "Notes" | "To-dos" | "Questions") {
-  await page.getByRole("heading", { level: 1 }).waitFor(); // the page has loaded
-  const tab = page.getByRole("button", { name, exact: true });
-  if (await tab.isVisible()) await tab.click();
+  await page.getByRole("tab", { name: new RegExp(`^${name}`) }).click();
+}
+
+/** One section of a project. */
+export const panel = (page: Page, name: "Notes" | "To-dos" | "Questions") => page.getByRole("tabpanel", { name: new RegExp(`^${name}`) });
+
+/** Chooses something from the "..." menu of the open project. */
+export async function projectOption(page: Page, name: string) {
+  await page.getByRole("main").getByRole("button", { name: /^Options for/ }).click();
+  await page.getByRole("main").getByRole("button", { name, exact: true }).click();
+}
+
+/** The account menu is in the sidebar, which is a drawer on a narrow screen. */
+export async function openSidebar(page: Page) {
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  if (await menu.isVisible()) await menu.click();
+}
+export async function openAccount(page: Page) {
+  await openSidebar(page);
+  await page.getByRole("button", { name: "Account and settings" }).click();
 }
 
 export async function addProject(page: Page, title: string, description = "") {
   await page.goto("/");
-  await page.getByRole("button", { name: "New project" }).click();
+  await page.getByRole("main").getByRole("button", { name: "New project" }).click();
   await page.keyboard.type(title); // the title box must already have the focus
   if (description) {
     await page.getByLabel(/Description/).click();
@@ -48,7 +66,7 @@ export async function addProject(page: Page, title: string, description = "") {
 
 export async function addTodo(page: Page, text: string, term: "Short term" | "Long term" = "Short term") {
   await openSection(page, "To-dos");
-  const section = page.getByRole("region", { name: "To-dos" });
+  const section = panel(page, "To-dos");
   await section.locator("label", { hasText: term }).first().click();
   await section.getByRole("textbox", { name: "New to-do" }).click();
   await page.keyboard.type(text);

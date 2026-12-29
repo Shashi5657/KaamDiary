@@ -2,10 +2,10 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import { store } from "@/lib/storage";
-import type { Project } from "@/lib/types";
+import type { ProjectSummary } from "@/lib/types";
 import { useList } from "@/lib/use-list";
 
-type Value = { projects: Project[] | null; error: string; reload: () => Promise<void> };
+type Value = { projects: ProjectSummary[] | null; error: string; reload: () => Promise<void> };
 
 const ProjectsContext = createContext<Value | null>(null);
 

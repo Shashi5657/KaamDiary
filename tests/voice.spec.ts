@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { addProject, openSection, test } from "./helpers";
+import { addProject, openAccount, openSection, panel, test } from "./helpers";
 
 // A pretend speech engine, so these tests check our code and not a cloud service.
 async function fakeSpeech(page: Page) {
@@ -48,7 +48,7 @@ test("speak a to-do, a question and a note", async ({ page }) => {
   await expect(todo).toHaveValue("Today: fix the login");
   await say(page, "before lunch", false);
   // Adding while still talking must keep the last words
-  await page.getByRole("region", { name: "To-dos" }).getByRole("button", { name: "Add", exact: true }).click();
+  await panel(page, "To-dos").getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByRole("checkbox", { name: "Today: fix the login before lunch" })).toBeVisible();
   await expect(todo).toHaveValue("");
   await expect(page.getByRole("button", { name: "Voice typing: New to-do" })).toBeVisible();
@@ -57,7 +57,7 @@ test("speak a to-do, a question and a note", async ({ page }) => {
   await page.getByRole("button", { name: "Voice typing: New question" }).click();
   await say(page, "who approves this");
   await page.getByRole("button", { name: "Stop voice typing: New question" }).click();
-  await page.getByRole("region", { name: "Questions" }).getByRole("button", { name: "Add", exact: true }).click();
+  await panel(page, "Questions").getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "who approves this" })).toBeVisible();
 
   await openSection(page, "Notes");
@@ -91,6 +91,7 @@ test("a hint appears when nothing is heard", async ({ page }) => {
 test("voice language is used and remembered", async ({ page }) => {
   await fakeSpeech(page);
   await page.goto("/");
+  await openAccount(page);
   await page.getByLabel("Voice").selectOption("hi-IN");
   await addProject(page, "Work");
   await openSection(page, "Questions");

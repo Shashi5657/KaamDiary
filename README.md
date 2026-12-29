@@ -2,7 +2,7 @@
 
 One place for project work: notes, to-dos and questions. ("Kaam" means work.)
 
-Each project has three sections:
+Each project has three tabs:
 
 - **Notes:** simple text or markdown
 - **To-dos:** short term or long term. Click the dot to mark one as done
@@ -78,21 +78,32 @@ Uses the browser's own speech recognition.
 - The browser may send the sound to its own online speech service (Google for Chrome, Microsoft for Edge).
   Don't speak passwords or client secrets.
 
+## Made for a lot of projects and to-dos
+
+- **Sidebar:** pinned projects and the 8 used last. The rest are on the "All projects" page.
+- **Ctrl+K** (or Cmd+K) finds any project by name or description, and can create a new one.
+- **Archive** a finished project to take it out of the way without losing anything.
+- **To-dos** show one term at a time. Finished ones move to a closed "Completed" group the next
+  time you open the list. Search appears once there are more than 6, and long lists load 50 at a time.
+- **Questions** can be filtered by the person to ask.
+
 ## Logo and colors
 
-The logo is a diary cover shaped like a D, with a K cut out of it. Its three colors are the three
-sections. Ready-made files are in `brand/`. The app draws it with `src/components/logo.tsx`.
+The logo is a diary cover shaped like a D, with a K cut out of it. Ready-made files are in `brand/`.
+The app draws it with `src/components/logo.tsx`.
+
+The frame of the app is one quiet dark color, so the projects can carry the color. Each project has
+one of 8 colors, and its page uses that color for buttons, tabs and ticks.
 
 | Color | Code | Used for |
 | --- | --- | --- |
-| Cobalt | `#2f4df0` | Buttons, links, to-dos |
-| Coral | `#ff6a4d` | Questions |
-| Sun | `#ffbf2f` | Notes |
-| Ink | `#11173a` | Text |
-| Page | `#f6f7fc` | Background |
+| Night plum | `#17131d` | Sidebar, sign-in page |
+| Ember | `#cf3f17` | Main buttons outside a project |
+| Bright ember, sun | `#ff5c35`, `#ffc23d` | Logo |
+| Ink | `#1c1723` | Text |
 
-All colors are set at the top of `src/app/globals.css`. Coral and sun are too light for text on
-white, so they are only used as filled shapes with dark icons.
+The app colors are at the top of `src/app/globals.css`, and the project colors in `src/lib/colors.ts`.
+All of them have enough contrast for the text on them.
 
 ## Changing the tables
 

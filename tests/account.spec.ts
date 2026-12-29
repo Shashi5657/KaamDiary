@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { addProject, addTodo, guestTest, openSection, PASSWORD, test } from "./helpers";
+import { addProject, addTodo, guestTest, openAccount, openSection, panel, PASSWORD, test } from "./helpers";
 
 guestTest("sign up, sign out, sign in again and find the same data", async ({ page }) => {
   await page.goto("/");
@@ -21,7 +21,8 @@ guestTest("sign up, sign out, sign in again and find the same data", async ({ pa
   await addProject(page, "Work");
   await addTodo(page, "Still here later");
   await page.goto("/");
-  await expect(page.getByText(email)).toBeVisible();
+  await openAccount(page);
+  await expect(page.getByText(email).last()).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
   await page.goBack().catch(() => {});
@@ -35,7 +36,7 @@ guestTest("sign up, sign out, sign in again and find the same data", async ({ pa
   expect(page.url()).not.toContain("wrong-password");
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.keyboard.press("Enter");
-  await page.getByRole("link", { name: "Work" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Work" }).click();
   await openSection(page, "To-dos");
   await expect(page.getByRole("checkbox", { name: "Still here later" })).toBeVisible();
 
@@ -59,7 +60,7 @@ test("signed out in another tab: the typed text stays and can be saved after sig
   await openSection(page, "Questions");
   await page.getByRole("textbox", { name: "New question" }).fill("Do not lose me");
   await context.clearCookies();
-  await page.getByRole("region", { name: "Questions" }).getByRole("button", { name: "Add", exact: true }).click();
+  await panel(page, "Questions").getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByText("You are signed out").first()).toBeVisible();
   await expect(page.getByRole("textbox", { name: "New question" })).toHaveValue("Do not lose me");
 
@@ -69,13 +70,13 @@ test("signed out in another tab: the typed text stays and can be saved after sig
   await other.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await other.keyboard.press("Enter");
   await expect(other).toHaveURL("http://localhost:4701/");
-  await page.getByRole("region", { name: "Questions" }).getByRole("button", { name: "Add", exact: true }).click();
+  await panel(page, "Questions").getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Do not lose me" })).toBeVisible();
 });
 
 test("the diary from before accounts can be moved into the account, once", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "New project" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("button", { name: "New project" })).toBeVisible();
   await expect(page.getByText("still only in this browser")).toHaveCount(0);
   // Looking for an old diary must not create one
   expect(await page.evaluate(async () => (await indexedDB.databases()).length)).toBe(0);
@@ -107,9 +108,12 @@ test("the diary from before accounts can be moved into the account, once", async
   );
   await page.reload();
   await page.getByRole("button", { name: "Move to account" }).click();
-  await page.getByRole("link", { name: "Old project" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Old project" }).click();
+  await openSection(page, "Notes");
   await expect(page.getByRole("button", { name: "Open note: Old note" })).toBeVisible();
   await openSection(page, "To-dos");
+  await page.getByRole("radio", { name: /Long term/ }).check({ force: true });
+  await page.getByRole("button", { name: /^Completed/ }).click();
   await expect(page.getByRole("checkbox", { name: "Old to-do" })).toHaveAttribute("aria-checked", "true");
   await openSection(page, "Questions");
   await expect(page.getByText("Old question")).toBeVisible();
@@ -119,7 +123,7 @@ test("the diary from before accounts can be moved into the account, once", async
     { id: "t1", projectId: "p1", text: "Old to-do", term: "long", done: true, createdAt: 1766900000123, updatedAt: 1766900000456 },
   ]);
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Old project" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Old project" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Move to account" })).toHaveCount(0);
   // The old copy is still in the browser
   expect(await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name))).toEqual(["kaamdiary"]);

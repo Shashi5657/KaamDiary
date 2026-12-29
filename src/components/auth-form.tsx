@@ -44,8 +44,8 @@ export function AuthForm({ mode }: { mode: keyof typeof TEXT }) {
   }
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-7 bg-brand px-4 py-10">
-      <div className="text-center text-white">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-7 bg-shell px-4 py-10">
+      <div className="text-center text-shell-ink">
         <Logo size={44} white />
         <p className="mt-3 text-[15px]">Notes, to-dos and questions for each project.</p>
       </div>

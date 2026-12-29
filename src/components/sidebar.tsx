@@ -1,82 +1,153 @@
 "use client";
 
-import { Download, LogOut, Plus, Upload } from "lucide-react";
+import { ChevronsUpDown, Download, LayoutGrid, LogOut, Plus, Search, Upload } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useRef, type ReactNode } from "react";
 import { authClient } from "@/lib/auth-client";
 import { store } from "@/lib/storage";
 import { parseBackup } from "@/lib/storage/backup";
+import type { ProjectSummary } from "@/lib/types";
 import { errorText } from "@/lib/use-list";
 import { setVoiceLanguage, useVoiceLanguage, VOICE_LANGUAGES } from "@/lib/voice-language";
 import { Logo } from "./logo";
-import { MoveNotes } from "./move-notes";
-import { ProjectDialog } from "./project-dialog";
+import { Menu, MenuItem } from "./menu";
+import { ProjectTile } from "./project-tile";
 import { useProjects } from "./projects-context";
+import { useShell } from "./shell-context";
 import { useToast } from "./toast";
+
+/** How many recent projects to list. The rest are one step away, in search and on the projects page. */
+const RECENT = 8;
 
 export function Sidebar({ email }: { email: string }) {
   const { projects, error } = useProjects();
+  const shell = useShell();
   const pathname = usePathname();
-  const router = useRouter();
-  const [adding, setAdding] = useState(false);
+
+  const active = projects?.filter((p) => !p.archived) ?? [];
+  const pinned = active.filter((p) => p.pinned).sort((a, b) => a.title.localeCompare(b.title));
+  const others = active.filter((p) => !p.pinned);
+  const recent = others.slice(0, RECENT);
+  // The open project is always in the list, even an old or archived one, so you can see where you are.
+  const open = projects?.find((p) => pathname === `/p/${p.id}`);
+  if (open && !pinned.includes(open) && !recent.includes(open)) recent.push(open);
 
   return (
-    <nav aria-label="Projects" className="flex h-full min-h-dvh flex-col border-line bg-sheet lg:min-h-0 lg:border-r">
-      <Link href="/" className="mx-5 mt-6 mb-5 self-start rounded-sm">
-        <Logo size={27} />
+    <nav aria-label="Projects" className="flex h-full flex-col bg-shell text-shell-ink">
+      <Link href="/" className="mx-5 mt-5 mb-5 flex self-start rounded-sm focus-visible:outline-white">
+        <Logo size={26} white />
       </Link>
 
-      <div className="px-3">
+      <div className="flex flex-col gap-1 px-3">
         <button
           type="button"
-          onClick={() => setAdding(true)}
-          className="flex h-11 w-full items-center gap-2 rounded-box bg-brand px-3 text-[15px] font-semibold text-white transition-colors hover:bg-brand-dark"
+          onClick={shell.search}
+          className="mb-1.5 flex h-10 items-center gap-2.5 rounded-lg bg-shell-2 px-3 text-sm text-shell-soft transition-colors hover:text-white focus-visible:outline-white"
         >
-          <Plus size={18} /> New project
+          <Search size={16} /> Search projects
+          <kbd className="ml-auto font-sans text-xs max-lg:hidden">Ctrl K</kbd>
         </button>
+        <Row href="/" here={pathname === "/"} count={active.length}>
+          <span className="flex size-6 items-center justify-center">
+            <LayoutGrid size={17} />
+          </span>
+          All projects
+        </Row>
       </div>
 
-      <MoveNotes />
-
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
-        {error && (
-          <p role="alert" className="px-3 text-sm text-danger">
-            Your projects could not be loaded. {error}
-          </p>
+      <div className="mt-4 min-h-0 flex-1 overflow-y-auto px-3 pb-4 [scrollbar-color:var(--color-shell-soft)_transparent] [scrollbar-width:thin]">
+        {pinned.length > 0 && (
+          <Group title="Pinned">
+            {pinned.map((p) => (
+              <ProjectRow key={p.id} project={p} here={p === open} />
+            ))}
+          </Group>
         )}
-        {projects?.length === 0 && (
-          <p className="px-3 text-[15px] leading-6 text-soft">
-            No projects yet. Add your first one to start.
-          </p>
+        <Group
+          title="Recent"
+          action={
+            <button
+              type="button"
+              aria-label="New project"
+              title="New project"
+              onClick={() => shell.newProject()}
+              className="-my-1 inline-flex size-7 items-center justify-center rounded-md text-shell-soft transition-colors hover:bg-shell-2 hover:text-white focus-visible:outline-white"
+            >
+              <Plus size={17} />
+            </button>
+          }
+        >
+          {recent.map((p) => (
+            <ProjectRow key={p.id} project={p} here={p === open} />
+          ))}
+          {others.length > RECENT && (
+            <li>
+              <Link
+                href="/"
+                className="flex h-10 items-center rounded-lg pl-10.5 text-sm text-shell-soft transition-colors hover:bg-shell-2 hover:text-white focus-visible:outline-white lg:h-9"
+              >
+                See {others.length - RECENT} more
+              </Link>
+            </li>
+          )}
+        </Group>
+        {error && !projects && <p className="px-2 text-sm leading-5 text-shell-soft">Your projects could not be loaded.</p>}
+        {projects && !recent.length && !pinned.length && (
+          <p className="px-2 text-sm leading-5 text-shell-soft">Projects you use will show up here.</p>
         )}
-        <ul className="flex flex-col gap-0.5">
-          {projects?.map((project) => {
-            const here = pathname === `/p/${project.id}`;
-            return (
-              <li key={project.id}>
-                <Link
-                  href={`/p/${project.id}`}
-                  aria-current={here ? "page" : undefined}
-                  className={`block rounded-lg px-3 py-2.5 leading-5 wrap-anywhere transition-colors lg:py-2 lg:text-[15px] ${
-                    here ? "bg-brand-tint font-semibold text-brand-dark" : "hover:bg-page"
-                  }`}
-                >
-                  {project.title}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
       </div>
 
-      <Settings email={email} />
-      {adding && <ProjectDialog onClose={() => setAdding(false)} onSaved={(p) => router.push(`/p/${p.id}`)} />}
+      <Account email={email} />
     </nav>
   );
 }
 
-function Settings({ email }: { email: string }) {
+function Group({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  return (
+    <section aria-label={title} className="mb-5 last:mb-0">
+      <div className="mb-1.5 flex items-center justify-between pr-1 pl-2">
+        <h2 className="text-xs font-semibold text-shell-soft">{title}</h2>
+        {action}
+      </div>
+      <ul className="flex flex-col gap-0.5">{children}</ul>
+    </section>
+  );
+}
+
+function Row({ href, here, count, title, children }: { href: string; here: boolean; count: number; title?: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      title={title}
+      aria-current={here ? "page" : undefined}
+      className={`flex h-10 items-center gap-2.5 rounded-lg px-2 text-[15px] transition-colors focus-visible:outline-white lg:h-9 lg:text-sm ${
+        here ? "bg-shell-3 font-semibold text-white" : "font-medium hover:bg-shell-2 hover:text-white"
+      }`}
+    >
+      {children}
+      {count > 0 && (
+        <span aria-hidden="true" className="ml-auto pl-2 text-xs font-medium text-shell-soft tabular-nums">
+          {count}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function ProjectRow({ project, here }: { project: ProjectSummary; here: boolean }) {
+  const waiting = project.openTodos ? `${project.title}: ${project.openTodos} to do` : project.title;
+  return (
+    <li>
+      <Row href={`/p/${project.id}`} here={here} count={project.openTodos} title={waiting}>
+        <ProjectTile project={project} />
+        <span className="min-w-0 truncate">{project.title}</span>
+      </Row>
+    </li>
+  );
+}
+
+function Account({ email }: { email: string }) {
   const { reload } = useProjects();
   const toast = useToast();
   const language = useVoiceLanguage();
@@ -113,31 +184,48 @@ function Settings({ email }: { email: string }) {
     window.location.assign("/sign-in"); // a full load, so nothing from this account stays in memory
   }
 
-  const row =
-    "flex h-9 items-center gap-2 rounded-lg px-3 text-sm transition-colors hover:bg-page";
-
   return (
-    <div className="flex flex-col border-t border-line px-3 py-3">
-      <label className="flex h-9 items-center justify-between gap-2 px-3 text-sm">
-        Voice
-        <select
-          value={language}
-          onChange={(e) => setVoiceLanguage(e.target.value)}
-          className="min-w-0 rounded-md bg-brand-tint px-2 py-1"
-        >
-          {VOICE_LANGUAGES.map(([code, name]) => (
-            <option key={code} value={code}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button type="button" className={row} onClick={download}>
-        <Download size={16} /> Download backup
-      </button>
-      <button type="button" className={row} onClick={() => file.current?.click()}>
-        <Upload size={16} /> Restore backup
-      </button>
+    <div className="border-t border-shell-3 p-3">
+      <Menu
+        label="Account and settings"
+        panelClass="inset-x-0 bottom-full mb-2"
+        buttonClass="flex h-12 w-full items-center gap-2.5 rounded-lg px-2 text-left text-sm transition-colors hover:bg-shell-2 focus-visible:outline-white"
+        button={
+          <>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-shell-3 font-semibold text-white uppercase">
+              {email[0]}
+            </span>
+            <span className="min-w-0 flex-1 truncate">{email}</span>
+            <ChevronsUpDown size={16} className="shrink-0 text-shell-soft" />
+          </>
+        }
+      >
+        <label className="flex h-10 items-center justify-between gap-3 px-2.5 text-sm font-medium whitespace-nowrap">
+          Voice
+          <select
+            value={language}
+            onChange={(e) => setVoiceLanguage(e.target.value)}
+            className="min-w-0 rounded-md border border-line bg-sheet px-1.5 py-1 font-normal"
+          >
+            {VOICE_LANGUAGES.map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <hr className="my-1.5 border-line" />
+        <MenuItem icon={<Download />} onClick={download}>
+          Download backup
+        </MenuItem>
+        <MenuItem icon={<Upload />} onClick={() => file.current?.click()}>
+          Restore backup
+        </MenuItem>
+        <hr className="my-1.5 border-line" />
+        <MenuItem icon={<LogOut />} onClick={signOut}>
+          Sign out
+        </MenuItem>
+      </Menu>
       <input
         ref={file}
         type="file"
@@ -150,12 +238,6 @@ function Settings({ email }: { email: string }) {
           if (chosen) void restore(chosen);
         }}
       />
-      <button type="button" className={row} onClick={signOut}>
-        <LogOut size={16} /> Sign out
-      </button>
-      <p title={email} className="truncate px-3 pt-2 text-xs leading-5 text-soft">
-        {email}
-      </p>
     </div>
   );
 }

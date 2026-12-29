@@ -1,5 +1,5 @@
 import type {
-  Note, NoteInput, Project, ProjectInput, Question, QuestionInput, Todo, TodoInput,
+  Note, NoteInput, Project, ProjectInput, ProjectSummary, Question, QuestionInput, Todo, TodoInput,
 } from "@/lib/types";
 import type { Backup } from "@/lib/schemas";
 
@@ -22,8 +22,8 @@ export interface Collection<Item, Input> {
  */
 export interface DiaryStore {
   projects: {
-    list(): Promise<Project[]>;
-    create(input: ProjectInput): Promise<Project>;
+    list(): Promise<ProjectSummary[]>;
+    create(input: Pick<ProjectInput, "title" | "description" | "color">): Promise<Project>;
     update(id: string, changes: Partial<ProjectInput>): Promise<Project>;
     /** Also removes the notes, to-dos and questions inside the project. */
     remove(id: string): Promise<void>;

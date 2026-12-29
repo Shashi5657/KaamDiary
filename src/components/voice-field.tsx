@@ -20,6 +20,8 @@ export function VoiceField({
   placeholder,
   autoFocus = false,
   className = "",
+  inline = false,
+  actions,
   children,
 }: {
   ref?: Ref<VoiceFieldHandle>;
@@ -31,7 +33,11 @@ export function VoiceField({
   placeholder?: string;
   autoFocus?: boolean;
   className?: string;
-  /** Controls shown in the row under the box, beside the mic. */
+  /** One line: the mic and the buttons sit beside the text instead of under it. */
+  inline?: boolean;
+  /** The buttons after the mic, such as Add. */
+  actions?: ReactNode;
+  /** More fields, shown in the row under the text. */
   children?: ReactNode;
 }) {
   const box = useRef<HTMLTextAreaElement>(null);
@@ -72,57 +78,76 @@ export function VoiceField({
     box.current.setSelectionRange(box.current.value.length, box.current.value.length);
   }, [autoFocus]);
 
+  const mic = (
+    <button
+      type="button"
+      aria-label={voice.listening ? `Stop voice typing: ${label}` : `Voice typing: ${label}`}
+      title={voice.listening ? "Stop listening" : "Speak instead of typing"}
+      aria-pressed={voice.listening}
+      onClick={voice.toggle}
+      className={`inline-flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors ${
+        voice.listening ? "bg-danger text-white" : "text-soft hover:bg-brand-tint hover:text-brand-dark"
+      }`}
+    >
+      {voice.listening ? <Square size={15} fill="currentColor" /> : <Mic size={19} />}
+    </button>
+  );
+
   return (
-    <div className="flex min-h-0 flex-col gap-2">
-      <textarea
-        ref={box}
-        rows={1}
-        data-autofocus={autoFocus || undefined}
-        aria-label={label}
-        value={value}
-        placeholder={placeholder}
-        onChange={(e) => {
-          text.current = e.target.value;
-          caret.current = e.target.selectionStart;
-          onChange(e.target.value);
-        }}
-        onSelect={(e) => (caret.current = e.currentTarget.selectionStart)}
-        onKeyDown={(e) => {
-          if (e.key !== "Enter" || e.shiftKey || !onEnter || e.nativeEvent.isComposing) return;
-          e.preventDefault();
-          onEnter();
-        }}
-        className={`field ${className}`}
-      />
+    <div className="flex min-h-0 flex-col rounded-xl border border-line bg-sheet transition-shadow has-[textarea:focus]:border-brand has-[textarea:focus]:shadow-[0_0_0_3px_var(--color-brand-tint)]">
+      <div className="flex min-h-0 items-end">
+        <textarea
+          ref={box}
+          rows={1}
+          data-autofocus={autoFocus || undefined}
+          aria-label={label}
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => {
+            text.current = e.target.value;
+            caret.current = e.target.selectionStart;
+            onChange(e.target.value);
+          }}
+          onSelect={(e) => (caret.current = e.currentTarget.selectionStart)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.shiftKey || !onEnter || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            onEnter();
+          }}
+          className={`min-w-0 flex-1 bg-transparent px-4 py-3.5 text-[15px] leading-6 outline-none placeholder:text-soft ${className}`}
+        />
+        {inline && (
+          <div className="flex shrink-0 gap-1 p-1.5">
+            {mic}
+            {actions}
+          </div>
+        )}
+      </div>
       {voice.listening && (
-        <p className="flex items-start gap-2 text-sm text-soft">
+        <p className="flex items-start gap-2 px-4 pb-3 text-sm text-soft">
           <span className="mt-1.5 size-2 shrink-0 rounded-full bg-danger motion-safe:animate-pulse" />
-          <span className="min-w-0 wrap-anywhere">{voice.interim ||
+          <span className="min-w-0 wrap-anywhere">
+            {voice.interim ||
               (voice.quiet
                 ? "Still listening, but no words yet. Check your microphone, or try Chrome."
-                : "Listening… speak now")}</span>
+                : "Listening… speak now")}
+          </span>
         </p>
       )}
       {voice.error && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="px-4 pb-3 text-sm text-danger">
           {voice.error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        {children}
-        <button
-          type="button"
-          aria-label={voice.listening ? `Stop voice typing: ${label}` : `Voice typing: ${label}`}
-          title={voice.listening ? "Stop listening" : "Speak instead of typing"}
-          aria-pressed={voice.listening}
-          onClick={voice.toggle}
-          className={`order-1 ml-auto inline-flex size-10 shrink-0 items-center justify-center rounded-box transition-colors ${
-            voice.listening ? "bg-danger text-white" : "bg-brand-tint text-brand hover:bg-line"
-          }`}
-        >
-          {voice.listening ? <Square size={15} fill="currentColor" /> : <Mic size={18} />}
-        </button>
-      </div>
+      {!inline && (
+        <div className="flex flex-wrap items-center gap-1.5 px-2 pb-2">
+          {children}
+          <div className="ml-auto flex shrink-0 gap-1.5">
+            {mic}
+            {actions}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
