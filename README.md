@@ -5,6 +5,8 @@
 
 Notes, to-dos and client questions for every project, in one place. ("Kaam" means work.)
 
+**Live: https://kaamdiary.vercel.app** (click "Try the demo", no account needed)
+
 ![The Today page, with late and due to-dos from several projects](docs/screenshots/today.png)
 
 ## Why I built it
@@ -76,7 +78,6 @@ Next.js, React, TypeScript, Tailwind CSS, PostgreSQL, Drizzle ORM, Better Auth, 
 
 ## What is missing
 
-- There is no online version to try yet. The steps to put one online are below.
 - There is no "forgot password", because that needs an email service.
 - Voice typing doesn't work in Firefox, which has no speech recognition.
 
